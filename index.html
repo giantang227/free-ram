@@ -86,7 +86,6 @@
                 </p>
             </div>
 
-            <!-- Sub-tab Switcher: RAM Sticks vs Plans -->
             <!-- Sub-tab Switcher: Free RAM vs Plans -->
             <div class="flex justify-center">
                 <div class="inline-flex bg-slate-900 border border-slate-800 rounded-2xl p-1.5 gap-1">
@@ -471,7 +470,7 @@
             document.getElementById('shop-section-plans').classList.toggle('hidden', isRam);
 
             document.getElementById('shop-subtab-ram').className = `px-5 py-2 rounded-xl text-sm font-bold transition-all ${isRam ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
-            document.getElementById('shop-subtab-plans').className = `px-5 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 ${!isRam ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+            document.getElementById('shop-subtab-plans').className = `px-5 py-2 rounded-xl text-sm font-bold transition-all ${!isRam ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
         }
 
         // --- Rendering ---
@@ -973,6 +972,11 @@
             updatePlanButtons();
             updateRamTabUI();
             renderReviews();
+            renderCart();
+        };
+    </script>
+</body>
+</html>  renderReviews();
             renderCart();
         };
     </script>
