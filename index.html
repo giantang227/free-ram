@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeRAM.io — Download More RAM Instantly</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.25); }
+            50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.55); }
+        }
+        .glow-animate {
+            animation: pulse-glow 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <button onclick="switchTab('shop')" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                    ⚡
+                </div>
+                <span class="font-extrabold text-xl tracking-tight text-white">
+                    Free<span class="text-emerald-400">RAM</span>.io
+                </span>
+            </button>
+
+            <!-- Desktop Top Navigation Tabs (Centered on PC) -->
+            <nav class="hidden md:flex items-center justify-between bg-slate-900/90 p-1 rounded-full border border-slate-800 absolute left-1/2 -translate-x-1/2 min-w-[340px]">
+                <button id="tab-btn-shop-top" onclick="switchTab('shop')" class="px-5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-all bg-emerald-500 text-slate-950 shadow">
+                    Shop
+                </button>
+                <button id="tab-btn-ram-top" onclick="switchTab('ram')" title="View System RAM" class="hidden absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center leading-none font-black transition-all border-2 border-slate-700 bg-slate-950 text-emerald-400 hover:border-emerald-400 shadow-xl shrink-0 z-10">
+                    <span id="ram-circle-gb-top" class="text-xs font-black">0GB</span>
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">RAM</span>
+                </button>
+                <button id="tab-btn-checkout-top" onclick="switchTab('checkout')" class="px-5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                    Checkout
+                    <span id="cart-badge-top" class="bg-slate-800 text-emerald-400 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+
+            <!-- Info Button -->
+            <button onclick="openInfoModal()" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-400 transition-colors">
+                <span>Terms &amp; Conditions</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-28">
+
+        <!-- TAB 1: SHOP -->
+        <div id="view-shop" class="space-y-14">
+            <!-- Hero -->
+            <div class="text-center max-w-2xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-semibold text-emerald-400 mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Zero Shipping • Zero Screws • Instant Download
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white mb-4">
+                    Download More <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">RAM</span> for Free
+                </h1>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    Click any RAM stick below to add it to your cart and jump straight to checkout. Completely free and instant.
+                </p>
+            </div>
+
+            <!-- RAM Packages Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card 1: 4GB -->
+                <div onclick="addToCart(4, 'DDR4', '3200 MHz')" class="cursor-pointer group bg-slate-900/70 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">DDR4</span>
+                        <span class="text-xs font-semibold text-emerald-400">3200 MHz</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-white mb-1">4 GB</h3>
+                    <p class="text-xs text-slate-400 mb-5">Great for opening Notepad and maybe one browser tab.</p>
+                    <div class="mt-auto mb-5 flex items-baseline gap-1">
+                        <span class="text-2xl font-extrabold text-emerald-400">£0.00</span>
+                        <span class="text-xs text-slate-500 line-through">£19.99</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); addToCart(4, 'DDR4', '3200 MHz')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 font-bold text-sm transition-all active:scale-95">
+                        Add 4 GB to Cart
+                    </button>
+                </div>
+
+                <!-- Card 2: 8GB -->
+                <div onclick="addToCart(8, 'DDR4', '3600 MHz')" class="cursor-pointer group bg-slate-900/70 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">DDR4</span>
+                        <span class="text-xs font-semibold text-emerald-400">3600 MHz</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-white mb-1">8 GB</h3>
+                    <p class="text-xs text-slate-400 mb-5">Solid upgrade for multitasking homework and memes.</p>
+                    <div class="mt-auto mb-5 flex items-baseline gap-1">
+                        <span class="text-2xl font-extrabold text-emerald-400">£0.00</span>
+                        <span class="text-xs text-slate-500 line-through">£34.99</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); addToCart(8, 'DDR4', '3600 MHz')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 font-bold text-sm transition-all active:scale-95">
+                        Add 8 GB to Cart
+                    </button>
+                </div>
+
+                <!-- Card 3: 32GB (Popular) -->
+                <div onclick="addToCart(32, 'DDR5', '6000 MHz')" class="cursor-pointer relative group bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 shadow-xl shadow-emerald-500/10 glow-animate">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full shadow">
+                        Most Popular
+                    </div>
+                    <div class="flex items-center justify-between mb-4 mt-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg border border-emerald-500/30">DDR5</span>
+                        <span class="text-xs font-semibold text-emerald-400">6000 MHz</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-white mb-1">32 GB</h3>
+                    <p class="text-xs text-slate-400 mb-5">Run games, Discord, and 100 Chrome tabs without blinking.</p>
+                    <div class="mt-auto mb-5 flex items-baseline gap-1">
+                        <span class="text-2xl font-extrabold text-emerald-400">£0.00</span>
+                        <span class="text-xs text-slate-500 line-through">£119.99</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); addToCart(32, 'DDR5', '6000 MHz')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-all active:scale-95 shadow-lg shadow-emerald-500/20">
+                        Add 32 GB to Cart
+                    </button>
+                </div>
+
+                <!-- Card 4: 128GB -->
+                <div onclick="addToCart(128, 'DDR6', '9999 MHz')" class="cursor-pointer group bg-slate-900/70 border border-slate-800 hover:border-cyan-400/50 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 bg-cyan-500/15 px-2.5 py-1 rounded-lg border border-cyan-500/30">DDR6</span>
+                        <span class="text-xs font-semibold text-cyan-400">9999 MHz</span>
+                    </div>
+                    <h3 class="text-3xl font-black text-white mb-1">128 GB</h3>
+                    <p class="text-xs text-slate-400 mb-5">Future-proof technology that doesn't even exist yet.</p>
+                    <div class="mt-auto mb-5 flex items-baseline gap-1">
+                        <span class="text-2xl font-extrabold text-cyan-400">£0.00</span>
+                        <span class="text-xs text-slate-500 line-through">£499.99</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); addToCart(128, 'DDR6', '9999 MHz')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-cyan-400 hover:text-slate-950 font-bold text-sm transition-all active:scale-95">
+                        Add 128 GB to Cart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Randomized Testimonials / Reviews -->
+            <section>
+                <div class="mb-6">
+                    <h2 class="text-2xl font-black text-white">User Reviews</h2>
+                    <p class="text-sm text-slate-400">See what our customers are saying about their upgrade.</p>
+                </div>
+                <div id="reviews-container" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Populated via JavaScript -->
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: CHECKOUT -->
+        <div id="view-checkout" class="hidden max-w-2xl mx-auto">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Checkout</h2>
+                        <p class="text-xs text-slate-400 mt-1">Review your completely free virtual RAM order.</p>
+                    </div>
+                    <button onclick="switchTab('shop')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors">
+                        ← Back to Shop
+                    </button>
+                </div>
+
+                <!-- Cart Items Container -->
+                <div id="cart-items-container" class="space-y-3 mb-6">
+                    <!-- Populated via JavaScript -->
+                </div>
+
+                <!-- Order Summary -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-6 space-y-2">
+                    <div class="flex justify-between text-sm text-slate-400">
+                        <span>Total RAM Selected</span>
+                        <span id="checkout-total-gb" class="font-bold text-white">0 GB</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-slate-400">
+                        <span>Shipping & Handling</span>
+                        <span class="font-bold text-emerald-400">Instant Wi-Fi Delivery</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+                        <span class="font-bold text-white">Total Due</span>
+                        <span class="text-2xl font-black text-emerald-400">£0.00</span>
+                    </div>
+                </div>
+
+                <!-- Terms & Conditions Box (Disclaimer opens on click!) -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <input id="tc-checkbox" type="checkbox" onchange="updateCheckoutButton()" class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-950 accent-emerald-500 cursor-pointer">
+                        <span class="text-xs sm:text-sm text-slate-300 select-none">
+                            I have read and agree to the 
+                            <button type="button" onclick="openInfoModal()" class="font-bold text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/50 underline-offset-2 transition-colors">
+                                Terms &amp; Conditions
+                            </button>.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button id="checkout-download-btn" disabled onclick="startDownloadSimulation()" class="w-full py-3.5 rounded-xl font-extrabold text-sm transition-all bg-slate-800 text-slate-500 cursor-not-allowed">
+                    Select RAM &amp; Accept T&amp;C to Download
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 3: RAM (Only shown if navigator.deviceMemory is readable) -->
+        <div id="view-ram" class="hidden max-w-2xl mx-auto">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-2xl font-black text-white">System RAM</h2>
+                        <p class="text-xs text-slate-400 mt-1">Overview of your detected and bought memory.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                        Device Detected
+                    </span>
+                </div>
+
+                <!-- RAM Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">Existing RAM</div>
+                        <div id="ram-existing-gb" class="text-2xl font-black text-white">0 GB</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Read from device</div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">Bought RAM</div>
+                        <div id="ram-bought-gb" class="text-2xl font-black text-emerald-400">0 GB</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Downloaded here</div>
+                    </div>
+                    <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-4">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">Total RAM</div>
+                        <div id="ram-total-gb" class="text-2xl font-black text-cyan-400">0 GB</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Combined pool</div>
+                    </div>
+                </div>
+
+                <!-- Delete All Bought RAM Section -->
+                <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-5 space-y-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-rose-400">Danger Zone</h3>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Uninstalling all bought RAM performs a full memory wipe sequence and takes between <strong class="text-slate-200">1 and 3 minutes</strong> to complete.
+                        </p>
+                    </div>
+
+                    <!-- Deletion Progress (hidden until active) -->
+                    <div id="delete-ram-progress-box" class="hidden space-y-2.5">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span id="delete-ram-status" class="text-rose-400">Uninstalling bought RAM...</span>
+                            <span id="delete-ram-timer" class="text-slate-300 font-mono">00:00 left</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                            <div id="delete-ram-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <div id="delete-ram-logs" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 h-24 overflow-y-auto font-mono text-[11px] text-rose-300 space-y-1"></div>
+                    </div>
+
+                    <button id="delete-ram-btn" onclick="startDeleteBoughtRam()" class="w-full py-3 rounded-xl font-extrabold text-sm transition-all bg-rose-600 hover:bg-rose-500 text-white active:scale-[0.99] disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed">
+                        Delete All Bought RAM
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 py-6 pb-24 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>© 2026 FreeRAM.io</p>
+        </div>
+    </footer>
+
+    <!-- Bottom Navigation Tabs (Mobile / Tablet only) -->
+    <nav class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center justify-between bg-slate-900/95 backdrop-blur-md p-1.5 rounded-full border border-slate-700/80 shadow-2xl shadow-black/60 w-[calc(100vw-2rem)] max-w-[360px]">
+        <button id="tab-btn-shop" onclick="switchTab('shop')" class="px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all bg-emerald-500 text-slate-950 shadow">
+            Shop
+        </button>
+        <button id="tab-btn-ram" onclick="switchTab('ram')" title="View System RAM" class="hidden absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center leading-none font-black transition-all border-2 border-slate-700 bg-slate-950 text-emerald-400 hover:border-emerald-400 shadow-xl shrink-0 z-10">
+            <span id="ram-circle-gb" class="text-xs font-black">0GB</span>
+            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">RAM</span>
+        </button>
+        <button id="tab-btn-checkout" onclick="switchTab('checkout')" class="px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+            Checkout
+            <span id="cart-badge" class="bg-slate-800 text-emerald-400 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+    </nav>
+
+    <!-- DISCLAIMER / T&C MODAL -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="closeInfoModal()">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col max-h-[85vh]" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 shrink-0">
+                <h3 class="text-xl font-black text-white flex items-center gap-2">
+                    <span>⚠️</span> Terms &amp; Conditions
+                </h3>
+                <button onclick="closeInfoModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-300 leading-relaxed overflow-y-auto pr-2">
+                <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">
+                    Effective Date: January 1, 2026 • Document Version 9.4.2-ULTIMATE
+                </p>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">1. Acceptance of Terms</h4>
+                    <p>
+                        By accessing, browsing, clicking, squinting at, or emotionally connecting with FreeRAM.io ("the Platform"), you agree to be bound by these Terms &amp; Conditions, our invisible Privacy Policy, and the laws of common sense. If you do not agree with any part of these terms, please close this tab immediately—or open ten more tabs to test your current hardware.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-emerald-400 mb-1">2. Important Hardware Disclaimer (Spoiler Alert)</h4>
+                    <p>
+                        Let's be crystal clear: <strong class="text-emerald-400">You cannot actually download RAM from the internet!</strong> RAM (Random Access Memory) is physical hardware made of silicon chips soldered or slotted inside your computer, laptop, or phone. This website is a 100% safe joke/parody app. No files are downloaded, nothing is installed on your device, no hardware is magically teleported through your Wi-Fi router, and no real money is ever charged.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">3. Eligibility &amp; Device Compatibility</h4>
+                    <p>
+                        This service is compatible with all devices that have a screen and a sense of humor, including gaming PCs, school Chromebooks, overheating laptops, smartphones, smart fridges, and hypothetical toasters capable of running 144 FPS. Users attempting to install DDR6 9999 MHz modules do so purely within their own imagination.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">4. Pricing, Payments &amp; Refunds</h4>
+                    <p>
+                        All items listed in the FreeRAM.io store are priced at exactly £0.00 (including taxes, invisible shipping, and imaginary handling fees). Because you are charged zero pounds and zero pence, all refund requests will be processed instantly at a rate of 100% of £0.00, which equals £0.00. We do not accept cash, card, crypto, or homework passes.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">5. Chrome Tab Responsibility Policy</h4>
+                    <p>
+                        FreeRAM.io is not responsible if you attempt to open 247 browser tabs at the same time after completing a simulated download. If your laptop fan begins to sound like a commercial airliner preparing for takeoff, we recommend closing at least 150 tabs and letting your device take a short nap.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">6. Delivery &amp; Installation</h4>
+                    <p>
+                        All orders are fulfilled via our simulated "Instant Wi-Fi Delivery" terminal. Progress bars displayed on screen are purely decorative and designed to provide maximum satisfaction and nostalgic tech vibes. No actual bytes of system memory are transferred, allocated, or modified during the countdown.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">7. Reviews &amp; Testimonials</h4>
+                    <p>
+                        All customer reviews displayed on the storefront are completely fictional and randomized for entertainment purposes. Any resemblance to real Discord mods, Minecraft builders, spreadsheet wizards, or people named Dave is purely coincidental.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">8. Limitation of Liability</h4>
+                    <p>
+                        Under no circumstances shall FreeRAM.io, its creators, or its fictional cloud servers be held liable for: unfinished essays, sudden urges to upgrade your PC, laughing out loud in a quiet library, or explaining to your friend why downloading more RAM didn't fix their frame rate.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">9. Sound Effects Notice</h4>
+                    <p>
+                        Clicking buttons and running the progress bar may play synthesized beeps and chimes generated locally in your browser using Tone.js. No external audio files are downloaded, and your speakers will not be upgraded to surround sound.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">10. Intellectual Property &amp; Parody Rights</h4>
+                    <p>
+                        All text, styling, icons, and simulated terminal messages on FreeRAM.io exist solely as a lighthearted web parody. You may share the link with friends who are notoriously bad with computers, provided you let them read Section 2 before they get too excited.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">11. Changes to These Terms</h4>
+                    <p>
+                        We reserve the right to make these Terms &amp; Conditions even longer, more dramatic, and slightly more absurd at any time without prior notice. If you actually read all eleven sections down to the very last sentence, congratulations—you officially have too much free time, and we respect that.
+                    </p>
+                </div>
+            </div>
+            <button onclick="closeInfoModal()" class="mt-5 shrink-0 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-all">
+                Got it, I'm in on the joke!
+            </button>
+        </div>
+    </div>
+
+    <!-- DOWNLOAD SIMULATOR MODAL -->
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl shadow-emerald-500/10">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="dl-title" class="text-lg font-black text-white">Downloading Virtual RAM...</h3>
+                <span id="dl-percent" class="text-sm font-black text-emerald-400">0%</span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mb-4">
+                <div id="dl-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-150" style="width: 0%;"></div>
+            </div>
+
+            <!-- Fake Terminal Logs -->
+            <div id="dl-logs" class="bg-slate-950 border border-slate-800 rounded-xl p-3 h-40 overflow-y-auto font-mono text-xs text-emerald-400 space-y-1 mb-5">
+            </div>
+
+            <button id="dl-close-btn" disabled onclick="finishDownloadModal()" class="w-full py-3 rounded-xl font-extrabold text-sm bg-slate-800 text-slate-500 cursor-not-allowed transition-all">
+                Installing... Please wait
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- State ---
+        let detectedRamGB = null;
+        let boughtRamGB = 0;
+        let installedRamGB = 8;
+        const STORAGE_KEY_BOUGHT_RAM = 'freeram_bought_gb';
+        let cart = [];
+        let downloadInterval = null;
+        let deleteRamInterval = null;
+        let isDeletingRam = false;
+
+        function saveBoughtRam() {
+            try {
+                localStorage.setItem(STORAGE_KEY_BOUGHT_RAM, String(boughtRamGB));
+            } catch (err) {
+                // Ignore storage errors (e.g. private browsing restrictions)
+            }
+        }
+
+        function loadBoughtRam() {
+            try {
+                const saved = parseInt(localStorage.getItem(STORAGE_KEY_BOUGHT_RAM), 10);
+                if (!isNaN(saved) && saved >= 0) {
+                    boughtRamGB = saved;
+                }
+            } catch (err) {
+                // Ignore storage errors
+            }
+        }
+
+        // --- Fake Reviews Database ---
+        const allReviews = [
+            { name: "Alex_Gamer99", role: "Chrome Tab Collector", text: "I downloaded 128 GB and now I have 247 tabs open. My fan sounds like a jet engine, 10/10!" },
+            { name: "Maya T.", role: "Procrastinating Student", text: "Best £0.00 I ever spent. Still didn't finish my essay though." },
+            { name: "DaveThePCGuy", role: "Tech Enthusiast", text: "Super fast upgrade. My whole setup feels smoother right away!" },
+            { name: "PixelNinja", role: "Indie Dev", text: "I grabbed DDR6 and now my toaster runs at 144 FPS." },
+            { name: "Sarah K.", role: "Casual User", text: "No shipping, no screws, just pure instant speed. Exactly what I needed." },
+            { name: "Liam_W", role: "Minecraft Player", text: "Installed 32 GB of free RAM and my dirt house finally renders in 4K." },
+            { name: "Chloe_B", role: "Spreadsheet Wizard", text: "Excel stopped judging me after I upgraded my memory." },
+            { name: "NotARobot_42", role: "Verified User", text: "Fastest memory upgrade I have ever done. Definitely recommend." },
+            { name: "Benji_R", role: "Budget Builder", text: "Saved £500 on my PC build. Best find on the internet." }
+        ];
+
+        // --- Sound Effects (Tone.js) ---
+        async function playBeep(freq = 440, duration = "16n") {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    const synth = new Tone.Synth({
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.01, decay: 0.05, sustain: 0.1, release: 0.1 }
+                    }).toDestination();
+                    synth.volume.value = -12;
+                    synth.triggerAttackRelease(freq, duration);
+                }
+            } catch (err) {
+                // Ignore audio errors if blocked by browser
+            }
+        }
+
+        async function playSuccessChime() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -10;
+                    const now = Tone.now();
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                    synth.triggerAttackRelease(["C6"], "4n", now + 0.18);
+                }
+            } catch (err) {
+                // Ignore audio errors if blocked by browser
+            }
+        }
+
+        // --- Tabs ---
+        function switchTab(tab) {
+            const shopView = document.getElementById('view-shop');
+            const checkoutView = document.getElementById('view-checkout');
+            const ramView = document.getElementById('view-ram');
+
+            const shopBtns = [document.getElementById('tab-btn-shop'), document.getElementById('tab-btn-shop-top')];
+            const checkoutBtns = [document.getElementById('tab-btn-checkout'), document.getElementById('tab-btn-checkout-top')];
+            const ramBtns = [document.getElementById('tab-btn-ram'), document.getElementById('tab-btn-ram-top')];
+
+            const activeClassBottom = "px-5 py-2 rounded-full text-sm font-bold transition-all bg-emerald-500 text-slate-950 shadow";
+            const inactiveClassBottom = "px-5 py-2 rounded-full text-sm font-bold transition-all text-slate-300 hover:text-white";
+            const activeClassTop = "px-5 py-1.5 rounded-full text-sm font-bold transition-all bg-emerald-500 text-slate-950 shadow";
+            const inactiveClassTop = "px-5 py-1.5 rounded-full text-sm font-bold transition-all text-slate-300 hover:text-white";
+
+            const ramActiveBottom = "absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center leading-none font-black transition-all border-2 border-emerald-400 bg-emerald-500 text-slate-950 shadow-xl shadow-emerald-500/30 shrink-0 z-10";
+            const ramInactiveBottom = "absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center leading-none font-black transition-all border-2 border-slate-700 bg-slate-950 text-emerald-400 hover:border-emerald-400 shadow-xl shrink-0 z-10";
+            const ramActiveTop = "absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center leading-none font-black transition-all border-2 border-emerald-400 bg-emerald-500 text-slate-950 shadow-xl shadow-emerald-500/30 shrink-0 z-10";
+            const ramInactiveTop = "absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center leading-none font-black transition-all border-2 border-slate-700 bg-slate-950 text-emerald-400 hover:border-emerald-400 shadow-xl shrink-0 z-10";
+
+            shopView.classList.add('hidden');
+            checkoutView.classList.add('hidden');
+            ramView.classList.add('hidden');
+
+            shopBtns[0].className = inactiveClassBottom;
+            shopBtns[1].className = inactiveClassTop;
+            checkoutBtns[0].className = inactiveClassBottom + " flex items-center gap-1.5";
+            checkoutBtns[1].className = inactiveClassTop + " flex items-center gap-1.5";
+            ramBtns[0].className = (detectedRamGB !== null ? "" : "hidden ") + ramInactiveBottom;
+            ramBtns[1].className = (detectedRamGB !== null ? "" : "hidden ") + ramInactiveTop;
+
+            if (tab === 'shop') {
+                shopView.classList.remove('hidden');
+                shopBtns[0].className = activeClassBottom;
+                shopBtns[1].className = activeClassTop;
+            } else if (tab === 'checkout') {
+                checkoutView.classList.remove('hidden');
+                checkoutBtns[0].className = activeClassBottom + " flex items-center gap-1.5";
+                checkoutBtns[1].className = activeClassTop + " flex items-center gap-1.5";
+                renderCart();
+            } else if (tab === 'ram' && detectedRamGB !== null) {
+                ramView.classList.remove('hidden');
+                ramBtns[0].className = ramActiveBottom;
+                ramBtns[1].className = ramActiveTop;
+                updateRamTabUI();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- RAM Tab Logic ---
+        function updateRamTabUI() {
+            if (detectedRamGB === null) return;
+            const totalGB = detectedRamGB + boughtRamGB;
+            document.getElementById('ram-existing-gb').textContent = `${detectedRamGB} GB`;
+            document.getElementById('ram-bought-gb').textContent = `${boughtRamGB} GB`;
+            document.getElementById('ram-total-gb').textContent = `${totalGB} GB`;
+            const circleGbEl = document.getElementById('ram-circle-gb');
+            if (circleGbEl) circleGbEl.textContent = `${totalGB}GB`;
+            const circleGbTopEl = document.getElementById('ram-circle-gb-top');
+            if (circleGbTopEl) circleGbTopEl.textContent = `${totalGB}GB`;
+
+            const deleteBtn = document.getElementById('delete-ram-btn');
+            if (!isDeletingRam) {
+                deleteBtn.disabled = boughtRamGB <= 0;
+                deleteBtn.textContent = boughtRamGB > 0 ? `Delete All Bought RAM (${boughtRamGB} GB)` : "No Bought RAM to Delete";
+            }
+        }
+
+        function startDeleteBoughtRam() {
+            if (isDeletingRam || boughtRamGB <= 0) return;
+
+            isDeletingRam = true;
+            const totalDurationSec = Math.floor(Math.random() * 121) + 60; // 60s to 180s (1 to 3 minutes)
+            let elapsedSec = 0;
+            const amountToDelete = boughtRamGB;
+
+            const btn = document.getElementById('delete-ram-btn');
+            const box = document.getElementById('delete-ram-progress-box');
+            const bar = document.getElementById('delete-ram-bar');
+            const timerEl = document.getElementById('delete-ram-timer');
+            const statusEl = document.getElementById('delete-ram-status');
+            const logsEl = document.getElementById('delete-ram-logs');
+
+            btn.disabled = true;
+            btn.textContent = "Deleting Bought RAM...";
+            box.classList.remove('hidden');
+            bar.style.width = '0%';
+            logsEl.innerHTML = '';
+
+            const deleteLogs = [
+                `> Initializing removal of ${amountToDelete} GB bought RAM...`,
+                "> Draining virtual memory buffers...",
+                "> Unmounting DDR modules from browser heap...",
+                "> Releasing cached tab allocations...",
+                "> Scrubbing residual bytes...",
+                "> Verifying existing device RAM integrity...",
+                "> Finalizing uninstall sequence..."
+            ];
+
+            const formatTime = (sec) => {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            };
+
+            statusEl.textContent = "Uninstalling bought RAM...";
+            timerEl.textContent = `${formatTime(totalDurationSec)} left`;
+
+            const firstLine = document.createElement('div');
+            firstLine.textContent = deleteLogs[0];
+            logsEl.appendChild(firstLine);
+
+            let logIdx = 1;
+            clearInterval(deleteRamInterval);
+            deleteRamInterval = setInterval(() => {
+                elapsedSec++;
+                const remaining = Math.max(0, totalDurationSec - elapsedSec);
+                const pct = Math.min(100, Math.round((elapsedSec / totalDurationSec) * 100));
+
+                bar.style.width = `${pct}%`;
+                timerEl.textContent = `${formatTime(remaining)} left`;
+
+                if (logIdx < deleteLogs.length && pct >= Math.round((logIdx / deleteLogs.length) * 100)) {
+                    const line = document.createElement('div');
+                    line.textContent = deleteLogs[logIdx];
+                    logsEl.appendChild(line);
+                    logsEl.scrollTop = logsEl.scrollHeight;
+                    logIdx++;
+                }
+
+                if (elapsedSec >= totalDurationSec) {
+                    clearInterval(deleteRamInterval);
+                    isDeletingRam = false;
+                    boughtRamGB = 0;
+                    saveBoughtRam();
+                    statusEl.textContent = "All bought RAM deleted!";
+                    timerEl.textContent = "00:00 left";
+                    const doneLine = document.createElement('div');
+                    doneLine.className = "text-emerald-400 font-bold";
+                    doneLine.textContent = `> DONE! Removed ${amountToDelete} GB of bought RAM.`;
+                    logsEl.appendChild(doneLine);
+                    logsEl.scrollTop = logsEl.scrollHeight;
+                    playSuccessChime();
+                    updateRamTabUI();
+                }
+            }, 1000);
+        }
+
+        // --- Cart Logic ---
+        function addToCart(size, type, speed) {
+            playBeep(520, "32n");
+            cart.push({
+                id: Date.now() + Math.random(),
+                size: size,
+                type: type,
+                speed: speed
+            });
+            updateCartBadge();
+            renderCart();
+            switchTab('checkout');
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartBadge();
+            renderCart();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            const badgeTop = document.getElementById('cart-badge-top');
+            if (badge) badge.textContent = cart.length;
+            if (badgeTop) badgeTop.textContent = cart.length;
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalGbEl = document.getElementById('checkout-total-gb');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-slate-950/50 border border-dashed border-slate-800 rounded-xl">
+                        <p class="text-slate-400 text-sm mb-3">Your cart is empty.</p>
+                        <button onclick="switchTab('shop')" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition-all">
+                            Browse Free RAM
+                        </button>
+                    </div>
+                `;
+                totalGbEl.textContent = "0 GB";
+            } else {
+                const totalGB = cart.reduce((sum, item) => sum + item.size, 0);
+                totalGbEl.textContent = `${totalGB} GB`;
+                container.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-xs">
+                                ${item.size}G
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm">${item.size} GB ${item.type} RAM</div>
+                                <div class="text-xs text-slate-400">${item.speed} • Virtual Edition</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="text-sm font-extrabold text-emerald-400">£0.00</span>
+                            <button onclick="removeFromCart(${item.id})" class="text-xs font-bold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition-colors">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            updateCheckoutButton();
+        }
+
+        function updateCheckoutButton() {
+            const btn = document.getElementById('checkout-download-btn');
+            const tcChecked = document.getElementById('tc-checkbox').checked;
+            const hasItems = cart.length > 0;
+
+            if (hasItems && tcChecked) {
+                btn.disabled = false;
+                btn.className = "w-full py-3.5 rounded-xl font-extrabold text-sm transition-all bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.99]";
+                const totalGB = cart.reduce((sum, item) => sum + item.size, 0);
+                btn.textContent = `Download ${totalGB} GB Free RAM Now`;
+            } else {
+                btn.disabled = true;
+                btn.className = "w-full py-3.5 rounded-xl font-extrabold text-sm transition-all bg-slate-800 text-slate-500 cursor-not-allowed";
+                if (!hasItems) {
+                    btn.textContent = "Add a RAM Package to Continue";
+                } else {
+                    btn.textContent = "Tick Terms & Conditions to Download";
+                }
+            }
+        }
+
+        // --- Reviews ---
+        function renderReviews() {
+            const container = document.getElementById('reviews-container');
+            const shuffled = [...allReviews].sort(() => Math.random() - 0.5).slice(0, 3);
+            container.innerHTML = shuffled.map(r => `
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="text-amber-400 text-sm mb-2">★★★★★</div>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">"${r.text}"</p>
+                    </div>
+                    <div class="flex items-center gap-2.5 pt-3 border-t border-slate-800/80">
+                        <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center font-bold text-xs text-emerald-400">
+                            ${r.name.charAt(0)}
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white">${r.name}</div>
+                            <div class="text-[11px] text-slate-500">${r.role}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Modals ---
+        function openInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- Download Simulator ---
+        function startDownloadSimulation() {
+            if (cart.length === 0) return;
+
+            const totalToAdd = cart.reduce((sum, item) => sum + item.size, 0);
+            const modal = document.getElementById('download-modal');
+            const bar = document.getElementById('dl-progress-bar');
+            const pct = document.getElementById('dl-percent');
+            const logs = document.getElementById('dl-logs');
+            const title = document.getElementById('dl-title');
+            const closeBtn = document.getElementById('dl-close-btn');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            bar.style.width = '0%';
+            pct.textContent = '0%';
+            title.textContent = `Downloading ${totalToAdd} GB Virtual RAM...`;
+            logs.innerHTML = '';
+            closeBtn.disabled = true;
+            closeBtn.className = "w-full py-3 rounded-xl font-extrabold text-sm bg-slate-800 text-slate-500 cursor-not-allowed transition-all";
+            closeBtn.textContent = "Installing... Please wait";
+
+            const messages = [
+                "> Connecting to RAM cloud server...",
+                "> Checking available system slots...",
+                "> Downloading high-speed memory modules...",
+                "> Configuring DDR timing profiles...",
+                "> Optimizing browser tab allocation...",
+                "> Verifying memory integrity...",
+                "> Finalizing installation..."
+            ];
+
+            let progress = 0;
+            let msgIndex = 0;
+
+            clearInterval(downloadInterval);
+            downloadInterval = setInterval(() => {
+                progress += Math.floor(Math.random() * 14) + 8;
+                if (progress > 100) progress = 100;
+
+                bar.style.width = progress + '%';
+                pct.textContent = progress + '%';
+                playBeep(260 + progress * 4, "64n");
+
+                if (msgIndex < messages.length && progress >= (msgIndex + 1) * 14) {
+                    const line = document.createElement('div');
+                    line.textContent = messages[msgIndex];
+                    logs.appendChild(line);
+                    logs.scrollTop = logs.scrollHeight;
+                    msgIndex++;
+                }
+
+                if (progress >= 100) {
+                    clearInterval(downloadInterval);
+                    const doneLine = document.createElement('div');
+                    doneLine.className = "text-cyan-400 font-bold pt-1";
+                    doneLine.textContent = `> SUCCESS! +${totalToAdd} GB of RAM installed.`;
+                    logs.appendChild(doneLine);
+                    logs.scrollTop = logs.scrollHeight;
+
+                    title.textContent = "Download Complete! 🎉";
+                    closeBtn.disabled = false;
+                    closeBtn.className = "w-full py-3 rounded-xl font-extrabold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer transition-all";
+                    closeBtn.textContent = "Awesome, Return to Shop";
+
+                    installedRamGB += totalToAdd;
+                    boughtRamGB += totalToAdd;
+                    saveBoughtRam();
+                    cart = [];
+                    document.getElementById('tc-checkbox').checked = false;
+                    updateCartBadge();
+                    updateRamTabUI();
+                    playSuccessChime();
+                }
+            }, 300);
+        }
+
+        function finishDownloadModal() {
+            const modal = document.getElementById('download-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            switchTab('shop');
+        }
+
+        // --- Init ---
+        window.onload = function () {
+            loadBoughtRam();
+            if (typeof navigator.deviceMemory === 'number' && !isNaN(navigator.deviceMemory)) {
+                detectedRamGB = navigator.deviceMemory;
+                document.getElementById('tab-btn-ram').classList.remove('hidden');
+                document.getElementById('tab-btn-ram-top').classList.remove('hidden');
+                updateRamTabUI();
+            }
+            renderReviews();
+            renderCart();
+        };
+    </script>
+</body>
+</html>
