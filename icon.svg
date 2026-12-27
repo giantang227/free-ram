@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Main PCB body -->
+  <rect x="6" y="18" width="52" height="24" rx="3" fill="#10B981" />
+  <rect x="6" y="18" width="52" height="24" rx="3" stroke="#047857" stroke-width="2" />
+
+  <!-- Side notches -->
+  <circle cx="6" cy="30" r="2.5" fill="#020617" />
+  <circle cx="58" cy="30" r="2.5" fill="#020617" />
+
+  <!-- Memory chips -->
+  <rect x="12" y="24" width="7" height="11" rx="1" fill="#0F172A" />
+  <rect x="23" y="24" width="7" height="11" rx="1" fill="#0F172A" />
+  <rect x="34" y="24" width="7" height="11" rx="1" fill="#0F172A" />
+  <rect x="45" y="24" width="7" height="11" rx="1" fill="#0F172A" />
+
+  <!-- Gold contact pins -->
+  <g fill="#FBBF24">
+    <rect x="10" y="42" width="3" height="5" rx="0.5" />
+    <rect x="15" y="42" width="3" height="5" rx="0.5" />
+    <rect x="20" y="42" width="3" height="5" rx="0.5" />
+    <rect x="25" y="42" width="3" height="5" rx="0.5" />
+    <!-- Center notch gap -->
+    <rect x="36" y="42" width="3" height="5" rx="0.5" />
+    <rect x="41" y="42" width="3" height="5" rx="0.5" />
+    <rect x="46" y="42" width="3" height="5" rx="0.5" />
+    <rect x="51" y="42" width="3" height="5" rx="0.5" />
+  </g>
+</svg>
