@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FreeRAM.io — Download More RAM Instantly</title>
+    <!-- Favicon for Browser Tab -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter Font -->
@@ -179,6 +182,69 @@
                     <!-- Populated via JavaScript -->
                 </div>
             </section>
+
+            <!-- FreeRAM Plus & Pro Plans -->
+            <section class="pt-6 border-t border-slate-800/80">
+                <div class="text-center max-w-xl mx-auto mb-8">
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">Upgrade Your Plan</h2>
+                    <p class="text-sm text-slate-400">Unlock bigger discounts and massive RAM tiers with our premium plans.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Plus Plan -->
+                    <div class="bg-slate-900/80 border border-cyan-500/40 rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-black uppercase tracking-wider text-cyan-300 bg-cyan-500/15 px-2.5 py-1 rounded-lg border border-cyan-500/30">Plus</span>
+                                <span class="text-xs font-bold text-emerald-400">50% Bonus Discount</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-white mb-1">FreeRAM Plus</h3>
+                            <p class="text-xs text-slate-400 mb-4">For heavy multitaskers who need extra memory headroom.</p>
+                            <div class="flex items-baseline gap-1.5 mb-5">
+                                <span class="text-3xl font-black text-cyan-400">£4.99</span>
+                                <span class="text-xs font-semibold text-slate-400">/mo</span>
+                                <span class="text-xs text-slate-500 line-through ml-1">£9.99/mo</span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-slate-300 mb-6">
+                                <li>✓ Unlocks <strong>256 GB</strong> &amp; <strong>512 GB</strong> DDR6 tiers</li>
+                                <li>✓ 50% off imaginary upgrade fees</li>
+                                <li>✓ Priority virtual Wi-Fi delivery</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-2">
+                            <button onclick="activatePlan('plus')" id="btn-plan-plus" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm transition-all">
+                                Subscribe to Plus (£4.99/mo)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pro Plan -->
+                    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl p-6 flex flex-col justify-between shadow-xl shadow-amber-500/10">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-black uppercase tracking-wider text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/30">Pro</span>
+                                <span class="text-xs font-bold text-amber-400">100% VIP Discount</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-white mb-1">FreeRAM Pro</h3>
+                            <p class="text-xs text-slate-400 mb-4">Maximum memory tiers and ultimate bragging rights.</p>
+                            <div class="flex items-baseline gap-1.5 mb-5">
+                                <span class="text-3xl font-black text-amber-400">£12.99</span>
+                                <span class="text-xs font-semibold text-slate-400">/mo</span>
+                                <span class="text-xs text-slate-500 line-through ml-1">£29.99/mo</span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-slate-300 mb-6">
+                                <li>✓ Unlocks <strong>1024 GB (1 TB)</strong> DDR7 RAM</li>
+                                <li>✓ 100% off all future virtual memory</li>
+                                <li>✓ Exclusive Pro badge status</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-2">
+                            <button onclick="activatePlan('pro')" id="btn-plan-pro" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition-all">
+                                Subscribe to Pro (£12.99/mo)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
 
         <!-- TAB 2: CHECKOUT -->
@@ -299,9 +365,42 @@
     <!-- Footer -->
     <footer class="border-t border-slate-900 py-6 pb-24 text-center text-xs text-slate-500">
         <div class="max-w-6xl mx-auto px-4">
-            <p>© 2026 FreeRAM.io</p>
+            <p id="copyright-trigger" onclick="handleCopyrightClick()" class="inline-block cursor-pointer select-none hover:text-slate-400 transition-colors">© 2026 FreeRAM.io</p>
         </div>
     </footer>
+
+    <!-- DEVELOPER MENU MODAL (Opens after clicking copyright 10 times) -->
+    <div id="dev-modal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950 p-4 sm:p-6">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl w-full h-full flex flex-col p-5 sm:p-6 shadow-2xl gap-4" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-amber-400">Developer Command Panel</h3>
+                    <p class="text-[11px] text-slate-400 font-mono">Type <span class="text-emerald-400">help</span> for a list of commands.</p>
+                </div>
+                <button onclick="closeDevModal()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="text-xs text-slate-400 flex flex-wrap gap-x-4 gap-y-1 font-mono bg-slate-950 p-3 rounded-xl border border-slate-800 shrink-0">
+                <div>Detected: <span id="dev-detected" class="text-white">--</span></div>
+                <div>Bought: <span id="dev-bought" class="text-emerald-400">0 GB</span></div>
+                <div>Plan: <span id="dev-plan" class="text-cyan-400">FREE</span></div>
+            </div>
+            <!-- Terminal Output -->
+            <div id="dev-console-output" class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex-1 overflow-y-auto font-mono text-xs sm:text-sm space-y-1.5 text-slate-300">
+                <div class="text-amber-400 font-bold">FreeRAM.io Dev Console v2.0 ready.</div>
+                <div class="text-slate-500">Type "help" to see available commands.</div>
+            </div>
+            <!-- Command Input -->
+            <form onsubmit="handleDevCommand(event)" class="flex items-center gap-2 shrink-0">
+                <div class="flex-1 flex items-center bg-slate-950 border border-slate-700 focus-within:border-amber-400 rounded-xl px-3 py-3 font-mono text-xs sm:text-sm text-emerald-400">
+                    <span class="mr-2 text-amber-400 font-bold">&gt;</span>
+                    <input id="dev-command-input" type="text" autocomplete="off" placeholder="set ram 256, plan pro, help..." class="w-full bg-transparent outline-none text-white placeholder-slate-600">
+                </div>
+                <button type="submit" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-all">
+                    Run
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- Bottom Navigation Tabs (Mobile / Tablet only) -->
     <nav class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center justify-between bg-slate-900/95 backdrop-blur-md p-1.5 rounded-full border border-slate-700/80 shadow-2xl shadow-black/60 w-[calc(100vw-2rem)] max-w-[360px]">
@@ -450,6 +549,161 @@
         let downloadInterval = null;
         let deleteRamInterval = null;
         let isDeletingRam = false;
+        let activePlan = 'free';
+        let copyrightClicks = 0;
+        let copyrightResetTimer = null;
+
+        function activatePlan(plan) {
+            activePlan = plan;
+            playSuccessChime();
+            const plusBtn = document.getElementById('btn-plan-plus');
+            const proBtn = document.getElementById('btn-plan-pro');
+            if (plusBtn) plusBtn.textContent = plan === 'plus' ? 'Plus Active ✓' : 'Subscribe to Plus (£4.99/mo)';
+            if (proBtn) proBtn.textContent = plan === 'pro' ? 'Pro Active ✓' : 'Subscribe to Pro (£12.99/mo)';
+            updateDevStats();
+        }
+
+        function handleCopyrightClick() {
+            copyrightClicks++;
+            clearTimeout(copyrightResetTimer);
+            if (copyrightClicks >= 10) {
+                copyrightClicks = 0;
+                openDevModal();
+            } else {
+                copyrightResetTimer = setTimeout(() => { copyrightClicks = 0; }, 2500);
+            }
+        }
+
+        function openDevModal() {
+            playBeep(660, "16n");
+            updateDevStats();
+            const modal = document.getElementById('dev-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                const input = document.getElementById('dev-command-input');
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function closeDevModal() {
+            const modal = document.getElementById('dev-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function logDevConsole(text, colorClass = 'text-slate-300') {
+            const out = document.getElementById('dev-console-output');
+            if (!out) return;
+            const line = document.createElement('div');
+            line.className = colorClass;
+            line.textContent = text;
+            out.appendChild(line);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function handleDevCommand(event) {
+            event.preventDefault();
+            const input = document.getElementById('dev-command-input');
+            const raw = input.value.trim();
+            if (!raw) return;
+            input.value = '';
+
+            logDevConsole(`> ${raw}`, 'text-amber-300 font-bold');
+            const cmd = raw.toLowerCase().replace(/\s+/g, ' ');
+
+            if (cmd === 'help') {
+                logDevConsole('Available commands:', 'text-emerald-400 font-bold');
+                logDevConsole('  set ram <number>   - Set bought RAM to exact GB');
+                logDevConsole('  add ram <number>   - Add GB to bought RAM');
+                logDevConsole('  reset ram          - Reset bought RAM to 0 GB');
+                logDevConsole('  plan <free|plus|pro> - Switch active plan');
+                logDevConsole('  show ramtab        - Force reveal the RAM tab');
+                logDevConsole('  wipe               - Clear localStorage & reset');
+                logDevConsole('  clear              - Clear console output');
+                logDevConsole('  exit               - Close developer panel');
+            } else if (cmd.startsWith('set ram ')) {
+                const val = parseInt(cmd.replace('set ram ', ''), 10);
+                if (isNaN(val) || val < 0) {
+                    logDevConsole('Error: Please provide a valid non-negative number.', 'text-rose-400');
+                } else {
+                    boughtRamGB = val;
+                    saveBoughtRam();
+                    if (detectedRamGB !== null) updateRamTabUI();
+                    updateDevStats();
+                    logDevConsole(`Bought RAM set to ${boughtRamGB} GB.`, 'text-emerald-400');
+                }
+            } else if (cmd.startsWith('add ram ')) {
+                const val = parseInt(cmd.replace('add ram ', ''), 10);
+                if (isNaN(val)) {
+                    logDevConsole('Error: Please provide a valid number.', 'text-rose-400');
+                } else {
+                    boughtRamGB = Math.max(0, boughtRamGB + val);
+                    saveBoughtRam();
+                    if (detectedRamGB !== null) updateRamTabUI();
+                    updateDevStats();
+                    logDevConsole(`Added ${val} GB. Bought RAM is now ${boughtRamGB} GB.`, 'text-emerald-400');
+                }
+            } else if (cmd === 'reset ram') {
+                boughtRamGB = 0;
+                saveBoughtRam();
+                if (detectedRamGB !== null) updateRamTabUI();
+                updateDevStats();
+                logDevConsole('Bought RAM reset to 0 GB.', 'text-emerald-400');
+            } else if (cmd.startsWith('plan ')) {
+                const target = cmd.replace('plan ', '').replace(/[()]/g, '').trim();
+                if (target === 'free' || target === 'plus' || target === 'pro') {
+                    activatePlan(target);
+                    logDevConsole(`Active plan switched to ${target.toUpperCase()}.`, 'text-cyan-400');
+                } else {
+                    logDevConsole('Error: Valid plans are free, plus, or pro.', 'text-rose-400');
+                }
+            } else if (cmd === 'show ramtab') {
+                devForceShowRamTab();
+                logDevConsole('RAM tab is now visible.', 'text-emerald-400');
+            } else if (cmd === 'wipe') {
+                devResetStorage();
+                logDevConsole('localStorage wiped and state reset.', 'text-rose-400');
+            } else if (cmd === 'clear') {
+                document.getElementById('dev-console-output').innerHTML = '';
+            } else if (cmd === 'exit' || cmd === 'close') {
+                closeDevModal();
+            } else {
+                logDevConsole(`Unknown command: "${raw}". Type "help" for options.`, 'text-rose-400');
+            }
+        }
+
+        function updateDevStats() {
+            const d = document.getElementById('dev-detected');
+            const b = document.getElementById('dev-bought');
+            const p = document.getElementById('dev-plan');
+            if (d) d.textContent = detectedRamGB !== null ? `${detectedRamGB} GB` : 'Not readable';
+            if (b) b.textContent = `${boughtRamGB} GB`;
+            if (p) p.textContent = activePlan.toUpperCase();
+        }
+
+        function devAddRam(amount) {
+            boughtRamGB += amount;
+            saveBoughtRam();
+            if (detectedRamGB !== null) updateRamTabUI();
+            updateDevStats();
+        }
+
+        function devForceShowRamTab() {
+            if (detectedRamGB === null) detectedRamGB = 8;
+            document.getElementById('tab-btn-ram').classList.remove('hidden');
+            document.getElementById('tab-btn-ram-top').classList.remove('hidden');
+            updateRamTabUI();
+            updateDevStats();
+        }
+
+        function devResetStorage() {
+            boughtRamGB = 0;
+            activePlan = 'free';
+            try { localStorage.removeItem(STORAGE_KEY_BOUGHT_RAM); } catch (err) {}
+            if (detectedRamGB !== null) updateRamTabUI();
+            updateDevStats();
+        }
 
         function saveBoughtRam() {
             try {
