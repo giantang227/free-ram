@@ -370,6 +370,7 @@
         // --- State & Storage Keys ---
         const STORAGE_KEY_BOUGHT_RAM = 'freeram_bought_gb';
         const STORAGE_KEY_PROMO_CODES = 'freeram_promo_codes';
+        const STORAGE_KEY_ACTIVE_PLAN = 'freeram_active_plan';
 
         let cart = [];
         let boughtRamGB = 0;
@@ -438,6 +439,17 @@
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') promoCodes = parsed;
                 }
+            } catch (e) {}
+        }
+
+        function saveActivePlan() {
+            try { localStorage.setItem(STORAGE_KEY_ACTIVE_PLAN, activePlan); } catch (e) {}
+        }
+
+        function loadActivePlan() {
+            try {
+                const val = localStorage.getItem(STORAGE_KEY_ACTIVE_PLAN);
+                if (val && ['free', 'plus', 'pro'].includes(val)) activePlan = val;
             } catch (e) {}
         }
 
@@ -740,6 +752,7 @@
                         if (item.kind === 'ram') addedGb += item.gb;
                         if (item.kind === 'plan') {
                             activePlan = item.planId;
+                            saveActivePlan();
                         }
                     });
                     boughtRamGB += addedGb;
@@ -932,6 +945,7 @@
                 const p = cmd.split(/\s+/)[1];
                 if (['free', 'plus', 'pro'].includes(p)) {
                     activePlan = p;
+                    saveActivePlan();
                     renderRamPackages();
                     updatePlanButtons();
                     logDevConsole(`Active plan switched to ${p.toUpperCase()}.`, 'text-cyan-400');
@@ -963,6 +977,7 @@
         window.onload = function () {
             loadBoughtRam();
             loadPromoCodes();
+            loadActivePlan();
             if (typeof navigator.deviceMemory === 'number' && !isNaN(navigator.deviceMemory)) {
                 detectedRamGB = navigator.deviceMemory;
                 document.getElementById('tab-btn-ram').classList.remove('hidden');
