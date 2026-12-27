@@ -59,9 +59,20 @@
                 </button>
             </nav>
 
-            <!-- Active Plan Badge (Desktop) -->
-            <div class="hidden md:flex items-center">
-                <span id="header-plan-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
+            <!-- Right Controls: Mute Button & Plan Badge -->
+            <div class="flex items-center gap-2">
+                <button id="mute-btn" onclick="toggleMute()" title="Toggle Sound" aria-label="Toggle Sound" class="p-2 rounded-full bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-400 transition-all flex items-center justify-center">
+                    <svg id="mute-icon-on" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg id="mute-icon-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <span id="header-plan-badge" class="hidden md:inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
                     Free Plan
                 </span>
             </div>
@@ -277,7 +288,7 @@
     <!-- Footer (Tap copyright 10 times for Dev Command Panel) -->
     <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
         <span id="copyright-trigger" onclick="handleCopyrightClick()" class="cursor-pointer select-none hover:text-slate-400 transition-colors">
-            © 2026 FreeRAM.io
+            © 2026 FreeRAM.io — All rights and RAM reserved.
         </span>
     </footer>
 
@@ -371,11 +382,13 @@
         const STORAGE_KEY_BOUGHT_RAM = 'freeram_bought_gb';
         const STORAGE_KEY_PROMO_CODES = 'freeram_promo_codes';
         const STORAGE_KEY_ACTIVE_PLAN = 'freeram_active_plan';
+        const STORAGE_KEY_MUTED = 'freeram_muted';
 
         let cart = [];
         let boughtRamGB = 0;
         let detectedRamGB = null;
         let activePlan = 'free'; // 'free' | 'plus' | 'pro'
+        let isMuted = false;
         let promoCodes = {}; // { CODE: discountPercent (1-100) }
         let appliedPromo = null;
         let copyrightClicks = 0;
@@ -406,6 +419,7 @@
 
         // --- Audio Helper (Tone.js) ---
         function playBeep(freq = 520, duration = '16n') {
+            if (isMuted) return;
             try {
                 if (typeof Tone !== 'undefined') {
                     const synth = new Tone.Synth({ oscillator: { type: 'triangle' } }).toDestination();
@@ -414,6 +428,23 @@
             } catch (e) {
                 // Ignore audio context errors on restricted browsers
             }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            try { localStorage.setItem(STORAGE_KEY_MUTED, String(isMuted)); } catch (e) {}
+            updateMuteUI();
+            if (!isMuted) playBeep(520, '16n');
+        }
+
+        function updateMuteUI() {
+            const btn = document.getElementById('mute-btn');
+            const iconOn = document.getElementById('mute-icon-on');
+            const iconOff = document.getElementById('mute-icon-off');
+            if (!btn || !iconOn || !iconOff) return;
+            iconOn.classList.toggle('hidden', isMuted);
+            iconOff.classList.toggle('hidden', !isMuted);
+            btn.title = isMuted ? 'Unmute Sound' : 'Mute Sound';
         }
 
         // --- Local Storage Helpers ---
@@ -450,6 +481,12 @@
             try {
                 const val = localStorage.getItem(STORAGE_KEY_ACTIVE_PLAN);
                 if (val && ['free', 'plus', 'pro'].includes(val)) activePlan = val;
+            } catch (e) {}
+        }
+
+        function loadMuted() {
+            try {
+                isMuted = localStorage.getItem(STORAGE_KEY_MUTED) === 'true';
             } catch (e) {}
         }
 
@@ -519,7 +556,7 @@
 
             if (activePlan === 'free') {
                 badge.textContent = 'Free Plan';
-                badge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400';
+                badge.className = 'hidden md:inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400';
                 plusBtn.disabled = false;
                 plusBtn.textContent = 'Subscribe to Plus — £4.99/mo';
                 plusBtn.className = 'mt-6 w-full py-3 rounded-xl font-bold text-sm bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all';
@@ -528,7 +565,7 @@
                 proBtn.className = 'mt-6 w-full py-3 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all';
             } else if (activePlan === 'plus') {
                 badge.textContent = 'Plus Plan';
-                badge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400';
+                badge.className = 'hidden md:inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400';
                 plusBtn.disabled = true;
                 plusBtn.textContent = 'Active Plan ✓';
                 plusBtn.className = 'mt-6 w-full py-3 rounded-xl font-bold text-sm bg-slate-800 text-cyan-400 cursor-not-allowed';
@@ -537,7 +574,7 @@
                 proBtn.className = 'mt-6 w-full py-3 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all';
             } else {
                 badge.textContent = 'Pro Plan';
-                badge.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400';
+                badge.className = 'hidden md:inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400';
                 plusBtn.disabled = true;
                 plusBtn.textContent = 'Included in Pro ✓';
                 plusBtn.className = 'mt-6 w-full py-3 rounded-xl font-bold text-sm bg-slate-800 text-slate-400 cursor-not-allowed';
@@ -576,7 +613,6 @@
 
         function addPlanToCart(planId) {
             if (activePlan === 'pro' || activePlan === planId) return;
-            // Only keep one plan in cart at a time
             cart = cart.filter(item => item.kind !== 'plan');
             const isPro = planId === 'pro';
             cart.unshift({
@@ -599,7 +635,6 @@
         }
 
         // --- Patterned Promo Code Helpers ---
-        // Pattern: FR-<DISCOUNT_2_OR_3_DIGITS>-<4_ALPHANUM> e.g. FR-50-A7K9 or FR-100-Z2M4
         function generatePatternCode(discountPct) {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let suffix = '';
@@ -963,6 +998,8 @@
                 promoCodes = {};
                 appliedPromo = null;
                 activePlan = 'free';
+                isMuted = false;
+                updateMuteUI();
                 renderRamPackages();
                 updatePlanButtons();
                 renderCart();
@@ -978,6 +1015,8 @@
             loadBoughtRam();
             loadPromoCodes();
             loadActivePlan();
+            loadMuted();
+            updateMuteUI();
             if (typeof navigator.deviceMemory === 'number' && !isNaN(navigator.deviceMemory)) {
                 detectedRamGB = navigator.deviceMemory;
                 document.getElementById('tab-btn-ram').classList.remove('hidden');
