@@ -3,14 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FreeRAM.io — Download More RAM</title>
+    <title>FreeRAM.io — Download More RAM for Free</title>
+    <!-- Inline SVG Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='6' y='18' width='52' height='24' rx='3' fill='%2310B981' stroke='%23047857' stroke-width='2'/%3E%3Ccircle cx='6' cy='30' r='2.5' fill='%23020617'/%3E%3Ccircle cx='58' cy='30' r='2.5' fill='%23020617'/%3E%3Crect x='12' y='24' width='7' height='11' rx='1' fill='%230F172A'/%3E%3Crect x='23' y='24' width='7' height='11' rx='1' fill='%230F172A'/%3E%3Crect x='34' y='24' width='7' height='11' rx='1' fill='%230F172A'/%3E%3Crect x='45' y='24' width='7' height='11' rx='1' fill='%230F172A'/%3E%3Cg fill='%23FBBF24'%3E%3Crect x='10' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='15' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='20' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='25' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='36' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='41' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='46' y='42' width='3' height='5' rx='0.5'/%3E%3Crect x='51' y='42' width='3' height='5' rx='0.5'/%3E%3C/g%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Sound Effects -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(14px); }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        @keyframes tabFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .tab-enter {
+            animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .modal-enter {
+            animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .nav-slider {
+            position: absolute;
+            top: 6px;
+            bottom: 6px;
+            left: 0;
+            border-radius: 9999px;
+            background-color: #10b981;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .subtab-slider {
+            position: absolute;
+            top: 6px;
+            bottom: 6px;
+            left: 0;
+            border-radius: 0.75rem;
+            background-color: #10b981;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 0;
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col pb-28 md:pb-8">
@@ -42,18 +113,19 @@
             </div>
 
             <!-- Desktop Centered Navigation Bar -->
-            <nav class="hidden md:flex items-center justify-between relative bg-slate-900/90 border border-slate-800 rounded-full px-2 py-1.5 min-w-[360px] shadow-xl">
-                <button id="tab-btn-shop-top" onclick="switchTab('shop')" class="px-6 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap bg-emerald-500 text-slate-950">
+            <nav id="desktop-nav" class="hidden md:flex items-center justify-between relative bg-slate-900/90 border border-slate-800 rounded-full px-2 py-1.5 min-w-[360px] shadow-xl">
+                <div id="nav-slider-top" class="nav-slider"></div>
+                <button id="tab-btn-shop-top" onclick="switchTab('shop')" class="relative z-10 px-6 py-2 rounded-full text-sm font-bold transition-colors whitespace-nowrap text-slate-950">
                     Shop
                 </button>
 
                 <!-- Centered Circular RAM Tab (Desktop) - shown only if navigator.deviceMemory is readable -->
-                <button id="tab-btn-ram-top" onclick="switchTab('ram')" class="hidden absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-slate-900 border-2 border-emerald-500/60 hover:border-emerald-400 flex flex-col items-center justify-center shadow-lg shadow-emerald-500/20 transition-all z-10">
+                <button id="tab-btn-ram-top" onclick="switchTab('ram')" class="hidden absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-slate-900 border-2 border-emerald-500/60 hover:border-emerald-400 flex flex-col items-center justify-center shadow-lg shadow-emerald-500/20 transition-all z-20">
                     <span id="ram-circle-val-top" class="text-xs font-black text-emerald-400 leading-none">0GB</span>
                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">RAM</span>
                 </button>
 
-                <button id="tab-btn-checkout-top" onclick="switchTab('checkout')" class="px-5 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap text-slate-300 hover:text-white flex items-center gap-2">
+                <button id="tab-btn-checkout-top" onclick="switchTab('checkout')" class="relative z-10 px-5 py-2 rounded-full text-sm font-bold transition-colors whitespace-nowrap text-slate-300 hover:text-white flex items-center gap-2">
                     Checkout
                     <span id="cart-badge-top" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-black bg-slate-800 text-emerald-400">0</span>
                 </button>
@@ -99,11 +171,12 @@
 
             <!-- Sub-tab Switcher: Free RAM vs Plans -->
             <div class="flex justify-center">
-                <div class="inline-flex bg-slate-900 border border-slate-800 rounded-2xl p-1.5 gap-1">
-                    <button id="shop-subtab-ram" onclick="switchShopSubTab('ram')" class="px-5 py-2 rounded-xl text-sm font-bold transition-all bg-emerald-500 text-slate-950">
+                <div id="shop-subtab-nav" class="relative inline-flex bg-slate-900 border border-slate-800 rounded-2xl p-1.5 gap-1">
+                    <div id="subtab-slider" class="subtab-slider"></div>
+                    <button id="shop-subtab-ram" onclick="switchShopSubTab('ram')" class="relative z-10 px-5 py-2 rounded-xl text-sm font-bold transition-colors text-slate-950">
                         Free RAM
                     </button>
-                    <button id="shop-subtab-plans" onclick="switchShopSubTab('plans')" class="px-5 py-2 rounded-xl text-sm font-bold transition-all text-slate-300 hover:text-white">
+                    <button id="shop-subtab-plans" onclick="switchShopSubTab('plans')" class="relative z-10 px-5 py-2 rounded-xl text-sm font-bold transition-colors text-slate-300 hover:text-white">
                         Plans
                     </button>
                 </div>
@@ -121,19 +194,17 @@
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-black uppercase tracking-wider">FreeRAM Plus</span>
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold">50% OFF</span>
                         </div>
                         <h3 class="text-2xl font-black text-white">Plus Membership</h3>
                         <p class="text-slate-400 text-sm mt-1">Unlock higher-capacity DDR6 memory modules and priority speeds.</p>
                         <div class="mt-5 flex items-baseline gap-2">
                             <span class="text-4xl font-black text-cyan-400">£4.99</span>
-                            <span class="text-slate-500 line-through text-sm">£9.99</span>
                             <span class="text-slate-400 text-xs">/month</span>
                         </div>
                         <ul class="mt-5 space-y-2.5 text-sm text-slate-300">
                             <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> Unlocks <strong>256 GB</strong> DDR6 Stick</li>
                             <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> Unlocks <strong>512 GB</strong> DDR6 Stick</li>
-                            <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> 50% off monthly loyalty discount</li>
+                            <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> 50% off RAM discount badge</li>
                         </ul>
                     </div>
                     <button id="btn-plan-plus" onclick="addPlanToCart('plus')" class="mt-6 w-full py-3 rounded-xl font-bold text-sm bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all">
@@ -146,19 +217,17 @@
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-black uppercase tracking-wider">FreeRAM Pro</span>
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold">75% OFF</span>
                         </div>
                         <h3 class="text-2xl font-black text-white">Pro Membership</h3>
                         <p class="text-slate-400 text-sm mt-1">Maximum capacity DDR7 memory unlocked with VIP status.</p>
                         <div class="mt-5 flex items-baseline gap-2">
                             <span class="text-4xl font-black text-amber-400">£12.99</span>
-                            <span class="text-slate-500 line-through text-sm">£51.96</span>
                             <span class="text-slate-400 text-xs">/month</span>
                         </div>
                         <ul class="mt-5 space-y-2.5 text-sm text-slate-300">
                             <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> Everything in <strong>Plus</strong> included</li>
                             <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> Unlocks <strong>1024 GB (1 TB)</strong> DDR7</li>
-                            <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> 75% off VIP launch discount</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> 75% off RAM discount badge</li>
                         </ul>
                     </div>
                     <button id="btn-plan-pro" onclick="addPlanToCart('pro')" class="mt-6 w-full py-3 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all">
@@ -185,8 +254,8 @@
                 <!-- Cart Items Container -->
                 <div id="cart-items" class="space-y-3 mb-6"></div>
 
-                <!-- Promo Code Box (Plans Only) -->
-                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-6">
+                <!-- Promo Code Box (Plans Only - hidden when no plan is in cart) -->
+                <div id="promo-box" class="hidden bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-6">
                     <div class="flex items-center justify-between mb-2">
                         <label for="promo-code-input" class="block text-xs font-bold text-slate-300">Promo Code</label>
                         <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Plans Only</span>
@@ -293,18 +362,19 @@
     </footer>
 
     <!-- Mobile Floating Bottom Navigation Bar -->
-    <nav class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass border border-slate-700/80 rounded-full px-2 py-1.5 flex items-center justify-between min-w-[330px] shadow-2xl">
-        <button id="tab-btn-shop" onclick="switchTab('shop')" class="px-6 py-2.5 rounded-full text-sm font-bold transition-all whitespace-nowrap bg-emerald-500 text-slate-950">
+    <nav id="mobile-nav" class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass border border-slate-700/80 rounded-full px-2 py-1.5 flex items-center justify-between min-w-[330px] shadow-2xl">
+        <div id="nav-slider-mobile" class="nav-slider"></div>
+        <button id="tab-btn-shop" onclick="switchTab('shop')" class="relative z-10 px-6 py-2.5 rounded-full text-sm font-bold transition-colors whitespace-nowrap text-slate-950">
             Shop
         </button>
 
         <!-- Centered Circular RAM Tab (Mobile) -->
-        <button id="tab-btn-ram" onclick="switchTab('ram')" class="hidden absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-slate-900 border-2 border-emerald-500/70 flex flex-col items-center justify-center shadow-xl shadow-emerald-500/20 transition-all z-10">
+        <button id="tab-btn-ram" onclick="switchTab('ram')" class="hidden absolute left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-slate-900 border-2 border-emerald-500/70 flex flex-col items-center justify-center shadow-xl shadow-emerald-500/20 transition-all z-20">
             <span id="ram-circle-val" class="text-xs font-black text-emerald-400 leading-none">0GB</span>
             <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">RAM</span>
         </button>
 
-        <button id="tab-btn-checkout" onclick="switchTab('checkout')" class="px-5 py-2.5 rounded-full text-sm font-bold transition-all whitespace-nowrap text-slate-300 flex items-center gap-1.5">
+        <button id="tab-btn-checkout" onclick="switchTab('checkout')" class="relative z-10 px-5 py-2.5 rounded-full text-sm font-bold transition-colors whitespace-nowrap text-slate-300 flex items-center gap-1.5">
             Checkout
             <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-black bg-slate-800 text-emerald-400">0</span>
         </button>
@@ -356,25 +426,82 @@
 
     <!-- Fullscreen Developer Command Panel -->
     <div id="dev-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col p-4 sm:p-6 font-mono">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-sm font-bold text-emerald-400">FreeRAM.io Developer Command Panel</span>
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4 gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span class="text-xs sm:text-sm font-bold text-emerald-400 truncate">FreeRAM.io Developer Command Panel</span>
             </div>
-            <button onclick="closeDevModal()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 text-xs font-bold border border-slate-700">
-                Exit [ESC]
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="dev-keypad-toggle" onclick="toggleDevKeypad()" class="px-3 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-all">
+                    ⌨️ Keypad
+                </button>
+                <button type="button" onclick="closeDevModal()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 text-xs font-bold border border-slate-700">
+                    Exit [ESC]
+                </button>
+            </div>
         </div>
         <div id="dev-console-output" class="flex-1 overflow-y-auto space-y-1.5 text-xs sm:text-sm text-slate-300 pb-4">
-            <div class="text-emerald-400">Welcome to the Developer Console. Type <span class="text-white font-bold">help</span> to view all commands.</div>
+            <div class="text-emerald-400">Welcome to the Developer Console. Type <span class="text-white font-bold">help</span> to view all commands or tap a button on the keypad below.</div>
         </div>
-        <form onsubmit="handleDevCommand(event)" class="flex items-center gap-2 border-t border-slate-800 pt-3">
-            <span class="text-emerald-400 font-bold text-sm">&gt;</span>
-            <input id="dev-command-input" type="text" autocomplete="off" placeholder="Enter command (e.g. help, code make FREE100 100)..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-white outline-none">
-            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
-                Run
-            </button>
+        <form onsubmit="handleDevCommand(event)" class="flex items-center gap-2 bg-slate-900 border border-slate-700 focus-within:border-emerald-500 rounded-xl px-3 py-2.5">
+            <span class="text-emerald-400 font-bold text-sm select-none">&gt;</span>
+            <input id="dev-command-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command (e.g. help, gen code 100, set ram 512)..." class="flex-1 min-w-0 bg-transparent text-white text-xs sm:text-sm outline-none font-mono">
+            <button type="submit" class="shrink-0 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition-all">Run</button>
         </form>
+        <!-- Pop-up Command Keyboard & Numberpad (Hidden by default) -->
+        <div id="dev-keypad" class="hidden mt-3 bg-slate-900/95 border border-slate-800 rounded-2xl p-3 space-y-3 shadow-2xl max-h-[48vh] overflow-y-auto">
+            <!-- Keypad Tabs: Commands vs Numberpad -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+                <button type="button" id="dev-tab-commands" onclick="switchDevKeypadTab('commands')" class="py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950">
+                    Commands
+                </button>
+                <button type="button" id="dev-tab-numpad" onclick="switchDevKeypadTab('numpad')" class="py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                    Numberpad
+                </button>
+            </div>
+
+            <!-- Commands Tab Panel -->
+            <div id="dev-panel-commands">
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5">
+                    <button type="button" onclick="devInsertCmd('help', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold border border-slate-700">help</button>
+                    <button type="button" onclick="devInsertCmd('set ram ', false)" class="px-2 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">set ram</button>
+                    <button type="button" onclick="devInsertCmd('add ram ', false)" class="px-2 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">add ram</button>
+                    <button type="button" onclick="devInsertCmd('reset ram', true)" class="px-2 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold border border-amber-500/30">reset ram</button>
+                    <button type="button" onclick="devInsertCmd('gen code ', false)" class="px-2 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-bold border border-cyan-500/30">gen code</button>
+                    <button type="button" onclick="devInsertCmd('code list', true)" class="px-2 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-bold border border-cyan-500/30">code list</button>
+                    <button type="button" onclick="devInsertCmd('plan free', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700">plan free</button>
+                    <button type="button" onclick="devInsertCmd('plan plus', true)" class="px-2 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-bold border border-cyan-500/30">plan plus</button>
+                    <button type="button" onclick="devInsertCmd('plan pro', true)" class="px-2 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold border border-amber-500/30">plan pro</button>
+                    <button type="button" onclick="devInsertCmd('show ramtab', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-bold border border-slate-700">show ramtab</button>
+                    <button type="button" onclick="devInsertCmd('clear', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">clear</button>
+                    <button type="button" onclick="devInsertCmd('wipe', true)" class="px-2 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold border border-rose-500/30">wipe</button>
+                    <button type="button" onclick="devInsertCmd('exit', true)" class="px-2 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold border border-rose-500/30">exit</button>
+                </div>
+            </div>
+
+            <!-- Numberpad Tab Panel -->
+            <div id="dev-panel-numpad" class="hidden">
+                <div class="grid grid-cols-4 gap-1.5 max-w-md mx-auto">
+                    <button type="button" onclick="devAppendChar('7')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">7</button>
+                    <button type="button" onclick="devAppendChar('8')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">8</button>
+                    <button type="button" onclick="devAppendChar('9')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">9</button>
+                    <button type="button" onclick="devBackspace()" class="py-2.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-300 text-sm font-bold border border-slate-700">⌫</button>
+
+                    <button type="button" onclick="devAppendChar('4')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">4</button>
+                    <button type="button" onclick="devAppendChar('5')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">5</button>
+                    <button type="button" onclick="devAppendChar('6')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">6</button>
+                    <button type="button" onclick="devAppendChar(' ')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">Space</button>
+
+                    <button type="button" onclick="devAppendChar('1')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">1</button>
+                    <button type="button" onclick="devAppendChar('2')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">2</button>
+                    <button type="button" onclick="devAppendChar('3')" class="py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">3</button>
+                    <button type="button" onclick="devClearInput()" class="py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 text-xs font-bold border border-slate-700">CLR</button>
+
+                    <button type="button" onclick="devAppendChar('0')" class="col-span-2 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700">0</button>
+                    <button type="button" onclick="devRunCurrentInput()" class="col-span-2 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">Run ↵</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -491,40 +618,99 @@
         }
 
         // --- Navigation ---
+        let currentTab = 'shop';
+        let currentSubTab = 'ram';
+
+        function updateSlider(sliderId, targetBtn) {
+            const slider = document.getElementById(sliderId);
+            if (!slider || !targetBtn) return;
+            slider.style.width = `${targetBtn.offsetWidth}px`;
+            slider.style.transform = `translateX(${targetBtn.offsetLeft}px)`;
+            slider.style.opacity = '1';
+        }
+
+        function updateNavSliders(tab = currentTab) {
+            const topSlider = document.getElementById('nav-slider-top');
+            const mobileSlider = document.getElementById('nav-slider-mobile');
+
+            if (tab === 'ram') {
+                if (topSlider) topSlider.style.opacity = '0';
+                if (mobileSlider) mobileSlider.style.opacity = '0';
+                return;
+            }
+
+            updateSlider('nav-slider-top', document.getElementById(`tab-btn-${tab}-top`));
+            updateSlider('nav-slider-mobile', document.getElementById(`tab-btn-${tab}`));
+        }
+
         function switchTab(tab) {
+            currentTab = tab;
             ['shop', 'checkout', 'ram'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const section = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    section.classList.remove('hidden', 'tab-enter');
+                    void section.offsetWidth; // trigger reflow for animation replay
+                    section.classList.add('tab-enter');
+                } else {
+                    section.classList.add('hidden');
+                    section.classList.remove('tab-enter');
+                }
             });
 
-            const activeClass = 'bg-emerald-500 text-slate-950';
-            const inactiveClass = 'text-slate-300 hover:text-white';
+            const activeText = 'text-slate-950';
+            const inactiveText = 'text-slate-300 hover:text-white';
 
-            // Update Mobile & Desktop Shop/Checkout buttons
+            // Update Mobile & Desktop Shop/Checkout text colors
             ['tab-btn-shop', 'tab-btn-shop-top'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.className = `px-6 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap ${tab === 'shop' ? activeClass : inactiveClass}`;
+                if (el) el.className = `relative z-10 px-6 ${id.endsWith('-top') ? 'py-2' : 'py-2.5'} rounded-full text-sm font-bold transition-colors whitespace-nowrap ${tab === 'shop' ? activeText : inactiveText}`;
             });
             ['tab-btn-checkout', 'tab-btn-checkout-top'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.className = `px-5 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap flex items-center gap-2 ${tab === 'checkout' ? activeClass : inactiveClass}`;
+                if (el) el.className = `relative z-10 px-5 ${id.endsWith('-top') ? 'py-2' : 'py-2.5'} rounded-full text-sm font-bold transition-colors whitespace-nowrap flex items-center gap-1.5 ${tab === 'checkout' ? activeText : inactiveText}`;
             });
 
+            requestAnimationFrame(() => updateNavSliders(tab));
             if (tab === 'ram') updateRamTabUI();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function switchShopSubTab(sub) {
+            currentSubTab = sub;
             const isRam = sub === 'ram';
-            document.getElementById('shop-section-ram').classList.toggle('hidden', !isRam);
-            document.getElementById('shop-section-plans').classList.toggle('hidden', isRam);
+            const ramSection = document.getElementById('shop-section-ram');
+            const plansSection = document.getElementById('shop-section-plans');
 
-            document.getElementById('shop-subtab-ram').className = `px-5 py-2 rounded-xl text-sm font-bold transition-all ${isRam ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
-            document.getElementById('shop-subtab-plans').className = `px-5 py-2 rounded-xl text-sm font-bold transition-all ${!isRam ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+            if (isRam) {
+                plansSection.classList.add('hidden');
+                plansSection.classList.remove('tab-enter');
+                ramSection.classList.remove('hidden', 'tab-enter');
+                void ramSection.offsetWidth;
+                ramSection.classList.add('tab-enter');
+            } else {
+                ramSection.classList.add('hidden');
+                ramSection.classList.remove('tab-enter');
+                plansSection.classList.remove('hidden', 'tab-enter');
+                void plansSection.offsetWidth;
+                plansSection.classList.add('tab-enter');
+            }
+
+            const ramBtn = document.getElementById('shop-subtab-ram');
+            const plansBtn = document.getElementById('shop-subtab-plans');
+            ramBtn.className = `relative z-10 px-5 py-2 rounded-xl text-sm font-bold transition-colors ${isRam ? 'text-slate-950' : 'text-slate-300 hover:text-white'}`;
+            plansBtn.className = `relative z-10 px-5 py-2 rounded-xl text-sm font-bold transition-colors ${!isRam ? 'text-slate-950' : 'text-slate-300 hover:text-white'}`;
+            updateSlider('subtab-slider', isRam ? ramBtn : plansBtn);
         }
 
         // --- Rendering ---
         function renderRamPackages() {
             const container = document.getElementById('shop-section-ram');
+            const planDiscountBadge = activePlan === 'pro'
+                ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-black">75% OFF</span>'
+                : (activePlan === 'plus'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 text-[10px] font-black">50% OFF</span>'
+                    : '');
+
             container.innerHTML = RAM_PACKAGES.map(pkg => {
                 const unlocked = PLAN_RANK[activePlan] >= PLAN_RANK[pkg.minPlan];
                 const lockBadge = pkg.minPlan === 'plus' ? 'Plus Required' : 'Pro Required';
@@ -537,8 +723,9 @@
                             </div>
                             <h3 class="text-3xl font-black text-white">${pkg.gb >= 1024 ? '1 TB' : pkg.gb + ' GB'}</h3>
                             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${pkg.desc}</p>
-                            <div class="mt-4 flex items-baseline gap-2">
+                            <div class="mt-4 flex items-center gap-2">
                                 <span class="text-2xl font-black text-emerald-400">£0.00</span>
+                                ${unlocked ? planDiscountBadge : ''}
                             </div>
                         </div>
                         <button type="button" class="mt-5 w-full py-2.5 rounded-xl font-bold text-xs transition-all ${unlocked ? 'bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-white' : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'}">
@@ -596,8 +783,8 @@
         }
 
         // --- Cart Actions ---
-        function addRamToCart(id) {
-            const pkg = RAM_PACKAGES.find(p => p.id === id);
+        function addRamToCart(pkgId) {
+            const pkg = RAM_PACKAGES.find(p => p.id === pkgId);
             if (!pkg) return;
             cart.push({
                 kind: 'ram',
@@ -613,42 +800,85 @@
 
         function addPlanToCart(planId) {
             if (activePlan === 'pro' || activePlan === planId) return;
+            const price = planId === 'pro' ? 12.99 : 4.99;
+            const label = planId === 'pro' ? 'FreeRAM Pro Plan (Monthly)' : 'FreeRAM Plus Plan (Monthly)';
             cart = cart.filter(item => item.kind !== 'plan');
-            const isPro = planId === 'pro';
-            cart.unshift({
+            cart.push({
                 kind: 'plan',
                 planId,
-                name: isPro ? 'FreeRAM Pro Plan (Monthly)' : 'FreeRAM Plus Plan (Monthly)',
-                price: isPro ? 12.99 : 4.99
+                name: label,
+                price
             });
             playBeep(660, '16n');
             renderCart();
             switchTab('checkout');
         }
 
-        function removeFromCart(idx) {
-            cart.splice(idx, 1);
+        function removeFromCart(index) {
+            cart.splice(index, 1);
             if (!cart.some(item => item.kind === 'plan')) {
                 appliedPromo = null;
             }
             renderCart();
         }
 
-        // --- Patterned Promo Code Helpers ---
-        function generatePatternCode(discountPct) {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let suffix = '';
-            for (let i = 0; i < 4; i++) {
-                suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+        // --- Patterned Promo Code Helpers (Obfuscated + Checksum) ---
+        const PROMO_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+        function computePromoChecksum(saltChar, encPctHex, randPart) {
+            const payload = `${saltChar}${encPctHex}${randPart}FREERAM`;
+            let hash = 0x5A;
+            for (let i = 0; i < payload.length; i++) {
+                hash = ((hash * 31) ^ payload.charCodeAt(i)) & 0xFFFF;
             }
-            const pctStr = discountPct === 100 ? '100' : String(discountPct).padStart(2, '0');
-            return `FR-${pctStr}-${suffix}`;
+            const c1 = PROMO_ALPHABET[hash % PROMO_ALPHABET.length];
+            const c2 = PROMO_ALPHABET[(hash >> 5) % PROMO_ALPHABET.length];
+            return `${c1}${c2}`;
+        }
+
+        function generatePatternCode(discountPct) {
+            const saltIdx = Math.floor(Math.random() * PROMO_ALPHABET.length);
+            const saltChar = PROMO_ALPHABET[saltIdx];
+
+            // Obfuscate discount percentage using salt-derived XOR mask + offset
+            const mask = ((saltIdx * 7) + 0x53) & 0xFF;
+            const encVal = (discountPct ^ mask) & 0xFF;
+            const encPctHex = encVal.toString(16).toUpperCase().padStart(2, '0');
+
+            // Add 1 random noise char + 2-char checksum
+            const noise = PROMO_ALPHABET[Math.floor(Math.random() * PROMO_ALPHABET.length)];
+            const chk = computePromoChecksum(saltChar, encPctHex, noise);
+
+            // Format: FR-XXXX-XXXX (no plain-text discount number visible)
+            const r1 = PROMO_ALPHABET[Math.floor(Math.random() * PROMO_ALPHABET.length)];
+            const r2 = PROMO_ALPHABET[Math.floor(Math.random() * PROMO_ALPHABET.length)];
+            return `FR-${saltChar}${encPctHex[0]}${noise}${r1}-${encPctHex[1]}${r2}${chk}`;
         }
 
         function parsePatternCode(code) {
-            const match = /^FR-(0?[1-9]|[1-9][0-9]|100)-[A-Z0-9]{4}$/.exec(code);
+            const match = /^FR-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(code);
             if (!match) return null;
-            return parseInt(match[1], 10);
+
+            const part1 = match[1];
+            const part2 = match[2];
+            const saltChar = part1[0];
+            const saltIdx = PROMO_ALPHABET.indexOf(saltChar);
+            if (saltIdx === -1) return null;
+
+            const encPctHex = `${part1[1]}${part2[0]}`;
+            const noise = part1[2];
+            const chk = `${part2[2]}${part2[3]}`;
+
+            if (computePromoChecksum(saltChar, encPctHex, noise) !== chk) return null;
+
+            const encVal = parseInt(encPctHex, 16);
+            if (isNaN(encVal)) return null;
+
+            const mask = ((saltIdx * 7) + 0x53) & 0xFF;
+            const discountPct = encVal ^ mask;
+            if (discountPct < 1 || discountPct > 100) return null;
+
+            return discountPct;
         }
 
         function getCartTotals() {
@@ -678,7 +908,9 @@
             } else if (matchedPct) {
                 appliedPromo = code;
                 feedback.className = 'text-xs mt-2 text-emerald-400 font-bold';
-                feedback.textContent = `Applied "${code}" (${matchedPct}% off plan) — payment bypassed!`;
+                feedback.textContent = matchedPct >= 100
+                    ? `Applied "${code}" (${matchedPct}% off plan) — payment bypassed!`
+                    : `Applied "${code}" (${matchedPct}% off plan) — enter card below for remaining balance.`;
                 playBeep(700, '16n');
             } else {
                 appliedPromo = null;
@@ -716,6 +948,10 @@
             }
 
             const totals = getCartTotals();
+            const promoBox = document.getElementById('promo-box');
+            if (promoBox) {
+                promoBox.classList.toggle('hidden', !totals.hasPlan);
+            }
             document.getElementById('summary-subtotal').textContent = `£${totals.subtotal.toFixed(2)}`;
             document.getElementById('summary-total').textContent = `£${totals.total.toFixed(2)}`;
 
@@ -729,7 +965,7 @@
             }
 
             const paymentSection = document.getElementById('payment-section');
-            const needsPayment = totals.total > 0 && !appliedPromo;
+            const needsPayment = totals.total > 0;
             paymentSection.classList.toggle('hidden', !needsPayment);
             updateCheckoutButton();
         }
@@ -738,7 +974,7 @@
             const tcChecked = document.getElementById('tc-checkbox').checked;
             const btn = document.getElementById('checkout-btn');
             const totals = getCartTotals();
-            const needsPayment = totals.total > 0 && !appliedPromo;
+            const needsPayment = totals.total > 0;
             const cardOk = !needsPayment || document.getElementById('card-input').value.trim().length >= 4;
             const enabled = cart.length > 0 && tcChecked && cardOk;
 
@@ -892,12 +1128,82 @@
             if (copyrightClicks >= 10) {
                 copyrightClicks = 0;
                 document.getElementById('dev-modal').classList.remove('hidden');
-                document.getElementById('dev-command-input').focus();
+                // Don't auto-focus on open so the mobile keyboard stays closed
             }
         }
 
         function closeDevModal() {
+            const input = document.getElementById('dev-command-input');
+            if (input) input.blur();
             document.getElementById('dev-modal').classList.add('hidden');
+        }
+
+        // --- Dev Keypad & Numberpad Helpers ---
+        function toggleDevKeypad() {
+            const keypad = document.getElementById('dev-keypad');
+            const input = document.getElementById('dev-command-input');
+            if (!keypad) return;
+            const willShow = keypad.classList.contains('hidden');
+            keypad.classList.toggle('hidden');
+            if (input) {
+                input.blur();
+                input.setAttribute('inputmode', willShow ? 'none' : 'text');
+            }
+            playBeep(480, '16n');
+        }
+
+        function switchDevKeypadTab(tab) {
+            const isCmd = tab === 'commands';
+            const cmdPanel = document.getElementById('dev-panel-commands');
+            const numPanel = document.getElementById('dev-panel-numpad');
+            const cmdTab = document.getElementById('dev-tab-commands');
+            const numTab = document.getElementById('dev-tab-numpad');
+            if (!cmdPanel || !numPanel || !cmdTab || !numTab) return;
+
+            cmdPanel.classList.toggle('hidden', !isCmd);
+            numPanel.classList.toggle('hidden', isCmd);
+
+            cmdTab.className = `py-1.5 rounded-lg text-xs font-bold transition-all ${isCmd ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+            numTab.className = `py-1.5 rounded-lg text-xs font-bold transition-all ${!isCmd ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+            playBeep(500, '32n');
+        }
+
+        function devInsertCmd(cmdText, autoRun = false) {
+            const input = document.getElementById('dev-command-input');
+            if (!input) return;
+            input.value = cmdText;
+            if (autoRun) {
+                handleDevCommand({ preventDefault: () => {} });
+            } else {
+                playBeep(560, '32n');
+            }
+        }
+
+        function devAppendChar(ch) {
+            const input = document.getElementById('dev-command-input');
+            if (!input) return;
+            input.value += ch;
+            playBeep(600, '32n');
+        }
+
+        function devBackspace() {
+            const input = document.getElementById('dev-command-input');
+            if (!input) return;
+            input.value = input.value.slice(0, -1);
+            playBeep(360, '32n');
+        }
+
+        function devClearInput() {
+            const input = document.getElementById('dev-command-input');
+            if (!input) return;
+            input.value = '';
+            playBeep(300, '32n');
+        }
+
+        function devRunCurrentInput() {
+            const input = document.getElementById('dev-command-input');
+            if (!input || !input.value.trim()) return;
+            handleDevCommand({ preventDefault: () => {} });
         }
 
         function logDevConsole(msg, colorClass = 'text-slate-300') {
@@ -944,7 +1250,7 @@
                     const newCode = generatePatternCode(discount);
                     promoCodes[newCode] = discount;
                     savePromoCodes();
-                    logDevConsole(`Generated code: ${newCode} (${discount}% off plans, skips payment)`, 'text-emerald-400 font-bold');
+                    logDevConsole(`Generated code: ${newCode} (${discount}% off plans, obfuscated)`, 'text-emerald-400 font-bold');
                 }
             } else if (cmd === 'code list') {
                 const keys = Object.keys(promoCodes);
@@ -1027,6 +1333,14 @@
             updateRamTabUI();
             renderReviews();
             renderCart();
+            requestAnimationFrame(() => {
+                updateNavSliders(currentTab);
+                updateSlider('subtab-slider', document.getElementById(`shop-subtab-${currentSubTab}`));
+            });
+            window.addEventListener('resize', () => {
+                updateNavSliders(currentTab);
+                updateSlider('subtab-slider', document.getElementById(`shop-subtab-${currentSubTab}`));
+            });
         };
     </script>
 </body>
