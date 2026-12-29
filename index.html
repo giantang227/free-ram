@@ -204,7 +204,7 @@
                         <ul class="mt-5 space-y-2.5 text-sm text-slate-300">
                             <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> Unlocks <strong>256 GB</strong> DDR6 Stick</li>
                             <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> Unlocks <strong>512 GB</strong> DDR6 Stick</li>
-                            <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> 50% off RAM discount badge</li>
+                            <li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> 50% off all RAM</li>
                         </ul>
                     </div>
                     <button id="btn-plan-plus" onclick="addPlanToCart('plus')" class="mt-6 w-full py-3 rounded-xl font-bold text-sm bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-all">
@@ -227,7 +227,7 @@
                         <ul class="mt-5 space-y-2.5 text-sm text-slate-300">
                             <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> Everything in <strong>Plus</strong> included</li>
                             <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> Unlocks <strong>1024 GB (1 TB)</strong> DDR7</li>
-                            <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> 75% off RAM discount badge</li>
+                            <li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> 75% off all RAM</li>
                         </ul>
                     </div>
                     <button id="btn-plan-pro" onclick="addPlanToCart('pro')" class="mt-6 w-full py-3 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all">
@@ -269,13 +269,14 @@
                     <p id="promo-feedback" class="text-xs mt-2 hidden"></p>
                 </div>
 
-                <!-- Mock Payment Input (shown only when total > £0.00) -->
-                <div id="payment-section" class="hidden bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-6 space-y-3">
+                <!-- Card Payment Input (shown only when total > £0.00) -->
+                <div id="payment-section" class="hidden bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-6 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-300">Card Payment (Simulated)</span>
-                        <span class="text-[10px] text-slate-500 uppercase font-semibold">Any 4+ digits</span>
+                        <span class="text-xs font-bold text-slate-300">Card Payment</span>
+                        <span class="text-[10px] text-slate-500 uppercase font-semibold">Encrypted Checkout</span>
                     </div>
-                    <input id="card-input" type="text" oninput="updateCheckoutButton()" placeholder="4242 •••• •••• 4242" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-white outline-none font-mono">
+                    <input id="card-input" type="text" inputmode="numeric" maxlength="19" oninput="handleCardInput()" placeholder="0000 0000 0000 0000" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-white outline-none font-mono tracking-wider">
+                    <p id="card-feedback" class="hidden text-[11px] font-semibold"></p>
                 </div>
 
                 <!-- Order Summary -->
@@ -389,12 +390,12 @@
             </div>
             <div class="overflow-y-auto pr-2 space-y-4 text-xs text-slate-300 leading-relaxed flex-1">
                 <p><strong>1. Acceptance of Terms:</strong> By accessing, browsing, clicking, or admiring FreeRAM.io, you agree to be bound by these excessively detailed Terms and Conditions, whether you read them completely or scrolled straight to the bottom.</p>
-                <p><strong>2. Parody &amp; Entertainment Disclaimer:</strong> FreeRAM.io is strictly a <strong>parody website created for humor and entertainment purposes</strong>. You cannot physically download real Random Access Memory (RAM) over the internet. No actual hardware, silicon wafers, gold contact pins, or memory capacity will be added to your device. Any Plus or Pro payments shown are simulated—no real money is ever charged.</p>
+                <p><strong>2. Parody &amp; Entertainment Disclaimer:</strong> FreeRAM.io is strictly a <strong>parody website created for humor and entertainment purposes</strong>. You cannot physically download real Random Access Memory (RAM) over the internet. No actual hardware, silicon wafers, gold contact pins, or memory capacity will be added to your device. No real money is ever charged.</p>
                 <p><strong>3. Browser Memory Reading:</strong> If your browser supports <code>navigator.deviceMemory</code>, FreeRAM.io may display an approximate, privacy-capped reading of your device's existing RAM solely for fun.</p>
                 <p><strong>4. Virtual Storage Persistence:</strong> Downloaded RAM counters and custom promo codes are stored exclusively in your browser's local storage (<code>localStorage</code>) and never leave your device.</p>
                 <p><strong>5. Chrome Tab Responsibility:</strong> FreeRAM.io accepts zero liability if you open 47 browser tabs expecting higher performance after completing a download.</p>
-                <p><strong>6. Deletion Sequence Duration:</strong> Deleting bought RAM initiates a dramatic simulated purge countdown lasting between 1 and 3 minutes. Patience is legally appreciated.</p>
-                <p><strong>7. Promo Codes:</strong> Custom promo codes created inside the secret developer console apply exclusively to simulated Plus and Pro membership plans and hold no real-world monetary value.</p>
+                <p><strong>6. Deletion Sequence Duration:</strong> Deleting bought RAM initiates a dramatic purge countdown lasting between 1 and 3 minutes. Patience is legally appreciated.</p>
+                <p><strong>7. Promo Codes:</strong> Custom promo codes created inside the secret developer console apply exclusively to Plus and Pro membership plans and hold no real-world monetary value.</p>
                 <p><strong>8. Sound Effects:</strong> Audio feedback is synthesized locally in your browser using Tone.js with no external audio tracking.</p>
                 <p><strong>9. Limitation of Liability:</strong> Under no circumstances shall FreeRAM.io be held responsible for spontaneous laughter, confused friends, or mild disappointment upon discovering physics still applies to computer hardware.</p>
                 <p><strong>10. Modifications:</strong> We reserve the right to add more DDR numbers (DDR6, DDR7, DDR99) at any time without notice.</p>
@@ -461,21 +462,33 @@
             </div>
 
             <!-- Commands Tab Panel -->
-            <div id="dev-panel-commands">
-                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5">
-                    <button type="button" onclick="devInsertCmd('help', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold border border-slate-700">help</button>
-                    <button type="button" onclick="devInsertCmd('set ram ', false)" class="px-2 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">set ram</button>
-                    <button type="button" onclick="devInsertCmd('add ram ', false)" class="px-2 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">add ram</button>
-                    <button type="button" onclick="devInsertCmd('reset ram', true)" class="px-2 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold border border-amber-500/30">reset ram</button>
-                    <button type="button" onclick="devInsertCmd('gen code ', false)" class="px-2 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-bold border border-cyan-500/30">gen code</button>
-                    <button type="button" onclick="devInsertCmd('code list', true)" class="px-2 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-bold border border-cyan-500/30">code list</button>
-                    <button type="button" onclick="devInsertCmd('plan free', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700">plan free</button>
-                    <button type="button" onclick="devInsertCmd('plan plus', true)" class="px-2 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-bold border border-cyan-500/30">plan plus</button>
-                    <button type="button" onclick="devInsertCmd('plan pro', true)" class="px-2 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold border border-amber-500/30">plan pro</button>
-                    <button type="button" onclick="devInsertCmd('show ramtab', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-bold border border-slate-700">show ramtab</button>
-                    <button type="button" onclick="devInsertCmd('clear', true)" class="px-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">clear</button>
-                    <button type="button" onclick="devInsertCmd('wipe', true)" class="px-2 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold border border-rose-500/30">wipe</button>
-                    <button type="button" onclick="devInsertCmd('exit', true)" class="px-2 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold border border-rose-500/30">exit</button>
+            <div id="dev-panel-commands" class="space-y-3">
+                <!-- Memory Controls -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="devInsertCmd('set ram ', false)" class="px-2.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition-all">set ram</button>
+                    <button type="button" onclick="devInsertCmd('add ram ', false)" class="px-2.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition-all">add ram</button>
+                    <button type="button" onclick="devInsertCmd('reset ram', true)" class="px-2.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition-all">reset ram</button>
+                </div>
+
+                <hr class="border-slate-800">
+
+                <!-- Plans & Promo Codes -->
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                    <button type="button" onclick="devInsertCmd('plan free', true)" class="px-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-all">plan free</button>
+                    <button type="button" onclick="devInsertCmd('plan plus', true)" class="px-2 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-bold border border-cyan-500/30 transition-all">plan plus</button>
+                    <button type="button" onclick="devInsertCmd('plan pro', true)" class="px-2 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition-all">plan pro</button>
+                    <button type="button" onclick="devInsertCmd('gen code ', false)" class="px-2 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-bold border border-cyan-500/30 transition-all">gen code</button>
+                    <button type="button" onclick="devInsertCmd('code list', true)" class="px-2 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-bold border border-cyan-500/30 transition-all">code list</button>
+                </div>
+
+                <hr class="border-slate-800">
+
+                <!-- System -->
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="devInsertCmd('help', true)" class="px-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 transition-all">help</button>
+                    <button type="button" onclick="devInsertCmd('clear', true)" class="px-2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition-all">clear</button>
+                    <button type="button" onclick="devInsertCmd('wipe', true)" class="px-2 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold border border-rose-500/30 transition-all">wipe</button>
+                    <button type="button" onclick="devInsertCmd('exit', true)" class="px-2 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold border border-rose-500/30 transition-all">exit</button>
                 </div>
             </div>
 
@@ -920,6 +933,47 @@
             renderCart();
         }
 
+        // --- Luhn Card Validation ---
+        function isValidLuhn(digits) {
+            if (!/^\d{13,19}$/.test(digits)) return false;
+            let sum = 0;
+            let shouldDouble = false;
+            for (let i = digits.length - 1; i >= 0; i--) {
+                let d = parseInt(digits[i], 10);
+                if (shouldDouble) {
+                    d *= 2;
+                    if (d > 9) d -= 9;
+                }
+                sum += d;
+                shouldDouble = !shouldDouble;
+            }
+            return sum % 10 === 0;
+        }
+
+        function handleCardInput() {
+            const input = document.getElementById('card-input');
+            const feedback = document.getElementById('card-feedback');
+            if (!input || !feedback) return;
+
+            const digits = input.value.replace(/\D/g, '').slice(0, 16);
+            input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+
+            if (digits.length === 0) {
+                feedback.classList.add('hidden');
+            } else if (!isValidLuhn(digits)) {
+                feedback.classList.remove('hidden');
+                feedback.className = 'text-[11px] font-semibold text-rose-400';
+                feedback.textContent = digits.length < 13
+                    ? 'Enter a valid 13–16 digit card number.'
+                    : 'Invalid card number.';
+            } else {
+                feedback.classList.remove('hidden');
+                feedback.className = 'text-[11px] font-semibold text-emerald-400';
+                feedback.textContent = 'Card number valid ✓';
+            }
+            updateCheckoutButton();
+        }
+
         function renderCart() {
             const container = document.getElementById('cart-items');
             document.getElementById('cart-badge').textContent = cart.length;
@@ -975,7 +1029,8 @@
             const btn = document.getElementById('checkout-btn');
             const totals = getCartTotals();
             const needsPayment = totals.total > 0;
-            const cardOk = !needsPayment || document.getElementById('card-input').value.trim().length >= 4;
+            const cardDigits = (document.getElementById('card-input').value || '').replace(/\D/g, '');
+            const cardOk = !needsPayment || isValidLuhn(cardDigits);
             const enabled = cart.length > 0 && tcChecked && cardOk;
 
             btn.disabled = !enabled;
@@ -1032,6 +1087,8 @@
                     cart = [];
                     appliedPromo = null;
                     document.getElementById('tc-checkbox').checked = false;
+                    document.getElementById('card-input').value = '';
+                    document.getElementById('card-feedback').classList.add('hidden');
                     document.getElementById('promo-code-input').value = '';
                     document.getElementById('promo-feedback').classList.add('hidden');
                     renderCart();
@@ -1128,7 +1185,6 @@
             if (copyrightClicks >= 10) {
                 copyrightClicks = 0;
                 document.getElementById('dev-modal').classList.remove('hidden');
-                // Don't auto-focus on open so the mobile keyboard stays closed
             }
         }
 
@@ -1230,7 +1286,7 @@
                 logDevConsole('  add ram <gb>               — Add to bought RAM');
                 logDevConsole('  reset ram                  — Reset bought RAM to 0');
                 logDevConsole('  plan <free|plus|pro>       — Switch active plan');
-                logDevConsole('  gen code <1-100>           — Generate a patterned plan promo code (FR-XX-XXXX)');
+                logDevConsole('  gen code <1-100>           — Generate a patterned plan promo code (FR-XXXX-XXXX)');
                 logDevConsole('  code list                  — List generated promo codes');
                 logDevConsole('  show ramtab                — Force-show circular RAM tab');
                 logDevConsole('  wipe                       — Clear all localStorage data');
