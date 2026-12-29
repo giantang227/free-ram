@@ -521,6 +521,7 @@
         // --- State & Storage Keys ---
         const STORAGE_KEY_BOUGHT_RAM = 'freeram_bought_gb';
         const STORAGE_KEY_PROMO_CODES = 'freeram_promo_codes';
+        const STORAGE_KEY_USED_CODES = 'freeram_used_codes';
         const STORAGE_KEY_ACTIVE_PLAN = 'freeram_active_plan';
         const STORAGE_KEY_MUTED = 'freeram_muted';
 
@@ -530,6 +531,7 @@
         let activePlan = 'free'; // 'free' | 'plus' | 'pro'
         let isMuted = false;
         let promoCodes = {}; // { CODE: discountPercent (1-100) }
+        let usedPromoCodes = []; // Codes already redeemed at checkout
         let appliedPromo = null;
         let copyrightClicks = 0;
         let copyrightResetTimer = null;
@@ -609,6 +611,20 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') promoCodes = parsed;
+                }
+            } catch (e) {}
+        }
+
+        function saveUsedPromoCodes() {
+            try { localStorage.setItem(STORAGE_KEY_USED_CODES, JSON.stringify(usedPromoCodes)); } catch (e) {}
+        }
+
+        function loadUsedPromoCodes() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_USED_CODES);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) usedPromoCodes = parsed;
                 }
             } catch (e) {}
         }
@@ -918,6 +934,10 @@
                 appliedPromo = null;
                 feedback.className = 'text-xs mt-2 text-amber-400 font-bold';
                 feedback.textContent = 'Promo codes only apply to Plus or Pro plans. Add a plan to your cart first!';
+            } else if (usedPromoCodes.includes(code)) {
+                appliedPromo = null;
+                feedback.className = 'text-xs mt-2 text-rose-400 font-bold';
+                feedback.textContent = `Code "${code}" has already been used.`;
             } else if (matchedPct) {
                 appliedPromo = code;
                 feedback.className = 'text-xs mt-2 text-emerald-400 font-bold';
@@ -1083,6 +1103,17 @@
                     });
                     boughtRamGB += addedGb;
                     saveBoughtRam();
+
+                    if (appliedPromo) {
+                        if (!usedPromoCodes.includes(appliedPromo)) {
+                            usedPromoCodes.push(appliedPromo);
+                            saveUsedPromoCodes();
+                        }
+                        if (promoCodes[appliedPromo] !== undefined) {
+                            delete promoCodes[appliedPromo];
+                            savePromoCodes();
+                        }
+                    }
 
                     cart = [];
                     appliedPromo = null;
@@ -1358,6 +1389,7 @@
                 localStorage.clear();
                 boughtRamGB = 0;
                 promoCodes = {};
+                usedPromoCodes = [];
                 appliedPromo = null;
                 activePlan = 'free';
                 isMuted = false;
@@ -1376,6 +1408,7 @@
         window.onload = function () {
             loadBoughtRam();
             loadPromoCodes();
+            loadUsedPromoCodes();
             loadActivePlan();
             loadMuted();
             updateMuteUI();
