@@ -678,7 +678,7 @@
                 const section = document.getElementById(`tab-${t}`);
                 if (t === tab) {
                     section.classList.remove('hidden', 'tab-enter');
-                    void section.offsetWidth; // trigger reflow for animation replay
+                    void section.offsetWidth;
                     section.classList.add('tab-enter');
                 } else {
                     section.classList.add('hidden');
@@ -689,7 +689,6 @@
             const activeText = 'text-slate-950';
             const inactiveText = 'text-slate-300 hover:text-white';
 
-            // Update Mobile & Desktop Shop/Checkout text colors
             ['tab-btn-shop', 'tab-btn-shop-top'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.className = `relative z-10 px-6 ${id.endsWith('-top') ? 'py-2' : 'py-2.5'} rounded-full text-sm font-bold transition-colors whitespace-nowrap ${tab === 'shop' ? activeText : inactiveText}`;
@@ -869,16 +868,13 @@
             const saltIdx = Math.floor(Math.random() * PROMO_ALPHABET.length);
             const saltChar = PROMO_ALPHABET[saltIdx];
 
-            // Obfuscate discount percentage using salt-derived XOR mask + offset
             const mask = ((saltIdx * 7) + 0x53) & 0xFF;
             const encVal = (discountPct ^ mask) & 0xFF;
             const encPctHex = encVal.toString(16).toUpperCase().padStart(2, '0');
 
-            // Add 1 random noise char + 2-char checksum
             const noise = PROMO_ALPHABET[Math.floor(Math.random() * PROMO_ALPHABET.length)];
             const chk = computePromoChecksum(saltChar, encPctHex, noise);
 
-            // Format: FR-XXXX-XXXX (no plain-text discount number visible)
             const r1 = PROMO_ALPHABET[Math.floor(Math.random() * PROMO_ALPHABET.length)];
             const r2 = PROMO_ALPHABET[Math.floor(Math.random() * PROMO_ALPHABET.length)];
             return `FR-${saltChar}${encPctHex[0]}${noise}${r1}-${encPctHex[1]}${r2}${chk}`;
@@ -1104,15 +1100,9 @@
                     boughtRamGB += addedGb;
                     saveBoughtRam();
 
-                    if (appliedPromo) {
-                        if (!usedPromoCodes.includes(appliedPromo)) {
-                            usedPromoCodes.push(appliedPromo);
-                            saveUsedPromoCodes();
-                        }
-                        if (promoCodes[appliedPromo] !== undefined) {
-                            delete promoCodes[appliedPromo];
-                            savePromoCodes();
-                        }
+                    if (appliedPromo && !usedPromoCodes.includes(appliedPromo)) {
+                        usedPromoCodes.push(appliedPromo);
+                        saveUsedPromoCodes();
                     }
 
                     cart = [];
@@ -1159,7 +1149,7 @@
         function startDeleteBoughtRam() {
             if (boughtRamGB <= 0 || deleteInterval) return;
 
-            const totalSeconds = Math.floor(Math.random() * 121) + 60; // 1 to 3 minutes
+            const totalSeconds = Math.floor(Math.random() * 121) + 60;
             let elapsed = 0;
 
             const box = document.getElementById('delete-progress-box');
@@ -1318,7 +1308,7 @@
                 logDevConsole('  reset ram                  — Reset bought RAM to 0');
                 logDevConsole('  plan <free|plus|pro>       — Switch active plan');
                 logDevConsole('  gen code <1-100>           — Generate a patterned plan promo code (FR-XXXX-XXXX)');
-                logDevConsole('  code list                  — List generated promo codes');
+                logDevConsole('  code list                  — List generated promo codes & usage status');
                 logDevConsole('  show ramtab                — Force-show circular RAM tab');
                 logDevConsole('  wipe                       — Clear all localStorage data');
                 logDevConsole('  clear                      — Clear console output');
@@ -1344,7 +1334,12 @@
                 if (keys.length === 0) {
                     logDevConsole('No custom promo codes created yet.', 'text-slate-400');
                 } else {
-                    keys.forEach(k => logDevConsole(`  ${k} — ${promoCodes[k]}% off (Plans only)`, 'text-cyan-400'));
+                    keys.forEach(k => {
+                        const isUsed = usedPromoCodes.includes(k);
+                        const status = isUsed ? '[USED]' : '[AVAILABLE]';
+                        const color = isUsed ? 'text-rose-400' : 'text-cyan-400';
+                        logDevConsole(`  ${k} — ${promoCodes[k]}% off ${status}`, color);
+                    });
                 }
             } else if (cmd.startsWith('set ram ')) {
                 const val = parseInt(raw.split(/\s+/)[2], 10);
@@ -1425,6 +1420,15 @@
             requestAnimationFrame(() => {
                 updateNavSliders(currentTab);
                 updateSlider('subtab-slider', document.getElementById(`shop-subtab-${currentSubTab}`));
+            });
+            window.addEventListener('resize', () => {
+                updateNavSliders(currentTab);
+                updateSlider('subtab-slider', document.getElementById(`shop-subtab-${currentSubTab}`));
+            });
+        };
+    </script>
+</body>
+</html>nt.getElementById(`shop-subtab-${currentSubTab}`));
             });
             window.addEventListener('resize', () => {
                 updateNavSliders(currentTab);
